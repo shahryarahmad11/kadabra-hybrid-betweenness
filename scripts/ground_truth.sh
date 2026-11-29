@@ -16,6 +16,4 @@ done << 'LIST'
 facebook   facebook_combined.txt   0
 epinions   soc-Epinions1.txt       1
 amazon     com-amazon.ungraph.txt  0
-dblp       com-dblp.ungraph.txt    0
-roadpa     roadNet-PA.txt          0
 LIST

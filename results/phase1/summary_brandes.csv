@@ -1,2 +1,7 @@
 host,graph,n,arcs,threads,t_total
-lima-ubuntu,com-amazon,334863,1851744,10,1571.7476
+lima-ubuntu,com-amazon,334863,1851744,10,1541.8920
+lima-ubuntu,soc-Epinions1,75879,508837,10,18.1348
+lima-ubuntu,facebook_combined,4039,176468,10,0.2050
+lima-ubuntu,facebook_combined,4039,176468,1,1.4805
+lima-ubuntu,soc-Epinions1,75879,508837,1,132.7776
+lima-ubuntu,com-amazon,334863,1851744,1,7230.6426

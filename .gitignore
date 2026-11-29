@@ -1,0 +1,18 @@
+# build output
+bin/
+build/
+*.o
+*.a
+*.so
+
+# datasets and raw logs stay outside git
+data/
+*.txt.gz
+results/raw/
+*.log
+
+# editors and OS
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc

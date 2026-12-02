@@ -1,0 +1,28 @@
+[2026-11-29 20:27:41] start on lima-ubuntu
+[2026-11-29 20:27:41] facebook: S0 exact Brandes, 10 threads ...
+[2026-11-29 20:27:41] facebook: S0 done
+[2026-11-29 20:27:44] facebook: S1 lambda=0.01 done
+[2026-11-29 20:27:57] facebook: S1 lambda=0.005 done
+[2026-11-29 20:28:03] facebook: S1 top-10 done
+[2026-11-29 20:28:11] facebook: S1 top-100 done
+[2026-11-29 20:28:11] epinions: S0 exact Brandes, 10 threads ...
+[2026-11-29 20:28:29] epinions: S0 done
+[2026-11-29 20:28:30] epinions: S1 lambda=0.01 done
+[2026-11-29 20:28:33] epinions: S1 lambda=0.005 done
+[2026-11-29 20:28:34] epinions: S1 top-10 done
+[2026-11-29 20:28:36] epinions: S1 top-100 done
+[2026-11-29 20:28:36] amazon: S0 exact Brandes, 10 threads ...
+[2026-11-29 20:54:18] amazon: S0 done
+[2026-11-29 20:54:33] amazon: S1 lambda=0.01 done
+[2026-11-29 20:55:17] amazon: S1 lambda=0.005 done
+[2026-11-29 20:55:40] amazon: S1 top-10 done
+[2026-11-29 20:56:07] amazon: S1 top-100 done
+[2026-11-29 20:56:07] S0 (10 threads) + S1 finished; summary written
+[2026-11-29 20:56:07] facebook: S0 serial (1 thread) ...
+[2026-11-29 20:56:09] facebook: S0 serial done
+[2026-11-29 20:56:09] epinions: S0 serial (1 thread) ...
+[2026-11-29 20:58:21] epinions: S0 serial done
+[2026-11-29 20:58:21] amazon: S0 serial (1 thread) ...
+[2026-11-29 23:01:06] amazon: S0 serial done
+[2026-11-29 23:01:07] all runs finished
+[2026-11-29 23:01:15] pushed to GitHub

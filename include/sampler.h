@@ -21,6 +21,8 @@ typedef struct {
 } sampler_t;
 
 sampler_t *sampler_new(const graph_t *g, uint64_t seed, uint64_t stream);
+/* Restart the sampler's RNG on another stream (deterministic mode). */
+static inline void sampler_reseed(sampler_t *S, uint64_t seed, uint64_t stream) { rng_seed(&S->rng, seed, stream); }
 void       sampler_free(sampler_t *S);
 
 /* Draws one sample. Afterwards S->path[0..path_len) holds the interior vertices

@@ -31,6 +31,22 @@ network, writes the hostfile and runs a test job.
 
 ## Build
     make            # each node compiles its own binary (ARM and x86 nodes)
+    make test       # hand-checked graphs + OpenMP tests (T5, T6, accuracy)
+
+## Versions
+| ID | Binary / flag | What it is |
+|----|---------------|------------|
+| S0 | `bin/brandes` | exact Brandes, OpenMP over sources (ground truth) |
+| S1 | `bin/kadabra -v S1` (or `bin/kadabra_seq`) | sequential KADABRA |
+| P1 | `bin/kadabra -v P1` | OpenMP, shared counts under `omp critical` (as the original code) |
+| P2 | `bin/kadabra -v P2` | OpenMP, private padded frames + epoch merge by thread 0, no locks |
+
+Threads for P1/P2 come from `OMP_NUM_THREADS`. `-D N` is the deterministic mode used by
+test T5: exactly N samples after the pilot, sample k always on the same RNG stream, so S1,
+P1 and P2 must write byte-identical score files for any thread count.
+
+    OMP_NUM_THREADS=4 ./bin/kadabra -v P2 -g data/com-amazon.ungraph.txt -l 0.005 -o out.txt
+    scripts/phase2_e3.sh        # experiment E3 on this node (P1 vs P2, T = 1, 2, 4, nproc)
 
 ## Attribution
 - M. Borassi and E. Natale, "KADABRA is an ADaptive Algorithm for Betweenness via

@@ -13,7 +13,7 @@
 
 void kadabra_default_params(kadabra_params_t *p) {
     p->lambda = 0.01; p->delta = 0.1; p->topk = 0; p->seed = 42;
-    p->check_every = 0; p->pilot_frac = 0.01;
+    p->check_every = 0; p->pilot_frac = 0.01; p->det_samples = 0;
 }
 
 /* ---------- vertex-diameter upper bound ------------------------------------------------
@@ -164,11 +164,20 @@ int kadabra_should_stop(const double *count, int32_t n, int64_t tau, int64_t ome
     return abs_ok(count, n, t, om, L, lambda);
 }
 
+/* Samples between stopping checks: -c if given, else omega/500 clamped to [256, 10000]. */
+int64_t kadabra_check_every(const kadabra_params_t *p, int64_t omega) {
+    int64_t every = p->check_every;
+    if (every <= 0) { every = omega / 500; if (every < 256) every = 256; if (every > 10000) every = 10000; }
+    return every;
+}
+
 /* ---------- sequential driver (S1) ----------------------------------------------------- */
 void kadabra_seq(const graph_t *g, const kadabra_params_t *p, kadabra_result_t *r) {
     int32_t n = g->n;
+    int det = p->det_samples > 0;
     double t0 = omp_get_wtime();
     memset(r, 0, sizeof(*r));
+    r->threads = 1;
 
     r->vd_bound = kadabra_vd_bound(g);
     r->omega = kadabra_omega(r->vd_bound, p->lambda, p->delta);
@@ -182,6 +191,7 @@ void kadabra_seq(const graph_t *g, const kadabra_params_t *p, kadabra_result_t *
     r->pilot = (int64_t)(p->pilot_frac * (double)r->omega);
     if (r->pilot < 1) r->pilot = 1;
     for (int64_t i = 0; i < r->pilot; i++) {
+        if (det) sampler_reseed(S, p->seed, det_stream(i));
         int32_t len = sampler_sample(S);
         for (int32_t j = 0; j < len; j++) count[S->path[j]] += 1.0;
     }
@@ -190,25 +200,29 @@ void kadabra_seq(const graph_t *g, const kadabra_params_t *p, kadabra_result_t *
     memset(count, 0, (size_t)n * sizeof(double));   /* fresh, independent samples from here */
     double t2 = omp_get_wtime(); r->t_pilot = t2 - t1;
 
-    int64_t every = p->check_every;
-    if (every <= 0) { every = r->omega / 500; if (every < 256) every = 256; if (every > 10000) every = 10000; }
-
+    int64_t every = kadabra_check_every(p, r->omega);
     int64_t tau = 0;
     double t_check = 0.0;
     for (;;) {
+        if (det) {                                  /* fixed sample count, fixed streams */
+            if (tau >= p->det_samples) break;
+            sampler_reseed(S, p->seed, det_stream(r->pilot + tau));
+        }
         int32_t len = sampler_sample(S);
         for (int32_t j = 0; j < len; j++) count[S->path[j]] += 1.0;
         tau++;
+        if (det) continue;
         if (tau >= r->omega) break;
         if (tau % every == 0) {
             double c0 = omp_get_wtime();
             int stop = kadabra_should_stop(count, n, tau, r->omega, L, p->lambda, p->topk);
             t_check += omp_get_wtime() - c0;
+            r->checks++;
             if (stop) { r->stopped_early = 1; break; }
         }
     }
     double t3 = omp_get_wtime();
-    r->tau = tau; r->t_check = t_check; r->t_sample = (t3 - t2) - t_check;
+    r->tau = tau; r->drawn = tau; r->t_check = t_check; r->t_sample = (t3 - t2) - t_check;
     r->edges_visited = S->edges_visited;
     r->bc = count;
     for (int32_t v = 0; v < n; v++) r->bc[v] /= (double)tau;

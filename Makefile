@@ -10,11 +10,16 @@ CFLAGS  ?= -O3 $(TUNE) -fopenmp -Wall -Wextra -std=gnu11 -Iinclude
 LDLIBS  := -lm
 
 BIN     := bin
-COMMON  := src/graph.c src/sampler.c src/kadabra.c src/brandes.c
+COMMON  := src/graph.c src/sampler.c src/kadabra.c src/kadabra_omp.c src/brandes.c
 HDRS    := $(wildcard include/*.h)
 
-all: $(BIN)/kadabra_seq $(BIN)/brandes
+all: $(BIN)/kadabra $(BIN)/kadabra_seq $(BIN)/brandes
 
+# bin/kadabra: S1 / P1 / P2 selected with -v (default P2)
+$(BIN)/kadabra: src/main_kadabra.c $(COMMON) $(HDRS) | $(BIN)
+	$(CC) $(CFLAGS) -DDEFAULT_VERSION='"P2"' -o $@ src/main_kadabra.c $(COMMON) $(LDLIBS)
+
+# bin/kadabra_seq: same program, default S1 (used by the Phase 1 scripts)
 $(BIN)/kadabra_seq: src/main_kadabra.c $(COMMON) $(HDRS) | $(BIN)
 	$(CC) $(CFLAGS) -o $@ src/main_kadabra.c $(COMMON) $(LDLIBS)
 
@@ -26,8 +31,6 @@ $(BIN):
 
 test: all
 	bash tests/run_tests.sh
-
-clean:
-	rm -rf $(BIN)
+	bash tests/run_tests_omp.sh
 
 .PHONY: all test clean

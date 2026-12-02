@@ -11,26 +11,26 @@
 == T8 (small). adaptive mode, lambda=0.01, 3 seeds: max error <= lambda ==
   ba S1 T=1 max_err: 3.512e-03 2.624e-03 2.990e-03
   ba P1 T=1 max_err: 2.475e-03 2.733e-03 3.293e-03
-  ba P1 T=10 max_err: 2.894e-03 2.625e-03 2.093e-03
+  ba P1 T=10 max_err: 2.606e-03 3.468e-03 1.965e-03
   ba P2 T=1 max_err: 2.475e-03 2.733e-03 3.293e-03
-  ba P2 T=10 max_err: 2.067e-03 2.573e-03 2.821e-03
+  ba P2 T=10 max_err: 1.907e-03 2.960e-03 3.478e-03
   grid S1 T=1 max_err: 3.041e-03 3.136e-03 3.478e-03
   grid P1 T=1 max_err: 3.638e-03 2.869e-03 2.654e-03
-  grid P1 T=10 max_err: 2.655e-03 3.031e-03 3.049e-03
+  grid P1 T=10 max_err: 2.940e-03 3.358e-03 3.059e-03
   grid P2 T=1 max_err: 3.638e-03 2.869e-03 2.654e-03
-  grid P2 T=10 max_err: 2.814e-03 2.837e-03 2.449e-03
+  grid P2 T=10 max_err: 2.552e-03 3.263e-03 3.198e-03
   dba S1 T=1 max_err: 3.444e-03 2.042e-03 2.376e-03
   dba P1 T=1 max_err: 2.114e-03 2.568e-03 3.661e-03
-  dba P1 T=10 max_err: 2.544e-03 2.138e-03 2.878e-03
+  dba P1 T=10 max_err: 2.519e-03 2.296e-03 2.747e-03
   dba P2 T=1 max_err: 2.114e-03 2.568e-03 3.661e-03
-  dba P2 T=10 max_err: 1.620e-03 1.814e-03 1.841e-03
+  dba P2 T=10 max_err: 1.349e-03 2.045e-03 2.647e-03
 == hand-checked graphs with P1/P2 (10 threads) ==
-  path5 P1: COMPARE n=5 max_abs_err=4.226e-03 mean_abs_err=1.835e-03 within_lambda=1
-  path5 P2: COMPARE n=5 max_abs_err=3.100e-03 mean_abs_err=1.252e-03 within_lambda=1
-  star5 P1: COMPARE n=5 max_abs_err=8.309e-04 mean_abs_err=1.662e-04 within_lambda=1
-  star5 P2: COMPARE n=5 max_abs_err=2.916e-03 mean_abs_err=5.831e-04 within_lambda=1
-  square P1: COMPARE n=4 max_abs_err=2.833e-03 mean_abs_err=1.887e-03 within_lambda=1
-  square P2: COMPARE n=4 max_abs_err=2.241e-03 mean_abs_err=1.654e-03 within_lambda=1
-  bridge P1: COMPARE n=6 max_abs_err=6.029e-03 mean_abs_err=1.743e-03 within_lambda=1
-  bridge P2: COMPARE n=6 max_abs_err=2.848e-03 mean_abs_err=9.173e-04 within_lambda=1
+  path5 P1: COMPARE n=5 max_abs_err=4.423e-03 mean_abs_err=2.246e-03 within_lambda=1
+  path5 P2: COMPARE n=5 max_abs_err=4.621e-03 mean_abs_err=1.829e-03 within_lambda=1
+  star5 P1: COMPARE n=5 max_abs_err=1.522e-03 mean_abs_err=3.043e-04 within_lambda=1
+  star5 P2: COMPARE n=5 max_abs_err=3.662e-03 mean_abs_err=7.323e-04 within_lambda=1
+  square P1: COMPARE n=4 max_abs_err=2.604e-03 mean_abs_err=1.817e-03 within_lambda=1
+  square P2: COMPARE n=4 max_abs_err=2.850e-03 mean_abs_err=1.476e-03 within_lambda=1
+  bridge P1: COMPARE n=6 max_abs_err=4.188e-03 mean_abs_err=1.009e-03 within_lambda=1
+  bridge P2: COMPARE n=6 max_abs_err=2.159e-03 mean_abs_err=4.222e-04 within_lambda=1
 ALL OPENMP TESTS PASSED

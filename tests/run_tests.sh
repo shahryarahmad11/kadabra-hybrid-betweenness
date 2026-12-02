@@ -25,5 +25,27 @@ done
 r=$(python3 scripts/compare.py $tmp/ex.txt $tmp/ap.txt --lambda 0.01)
 echo "  dpath4 (directed): $r"; [[ "$r" == *within_lambda=1* ]] || fail=1
 
+echo "== 3. Deterministic mode: S1, P1, P2 must give identical counts =="
+for f in bridge square; do
+    ./bin/kadabra_seq -g tests/$f.txt -N 5000 -s 9 -o $tmp/s1.txt > /dev/null
+    for v in p1 p2; do for t in 1 3; do
+        ./bin/kadabra_omp -v $v -t $t -g tests/$f.txt -N 5000 -s 9 -o $tmp/p.txt > /dev/null
+        if cmp -s $tmp/s1.txt $tmp/p.txt; then echo "  ok   $f $v threads=$t identical"; else echo "  FAIL $f $v threads=$t differs"; fail=1; fi
+    done; done
+done
+./bin/kadabra_seq -g tests/dpath4.txt -d -N 5000 -s 9 -o $tmp/s1.txt > /dev/null
+./bin/kadabra_omp -v p2 -t 3 -g tests/dpath4.txt -d -N 5000 -s 9 -o $tmp/p.txt > /dev/null
+if cmp -s $tmp/s1.txt $tmp/p.txt; then echo "  ok   dpath4 (directed) p2 identical"; else echo "  FAIL dpath4 p2 differs"; fail=1; fi
+
+if command -v mpirun > /dev/null && [ -x bin/kadabra_mpi ]; then
+    echo "== 4. MPI deterministic mode (2 local processes) must equal S1 =="
+    ./bin/kadabra_seq -g tests/bridge.txt -N 5000 -s 9 -o $tmp/s1.txt > /dev/null
+    for v in h1 h3; do
+        mpirun --oversubscribe -np 2 ./bin/kadabra_mpi -v $v -t 1 -g tests/bridge.txt -N 5000 -s 9 -o $tmp/h.txt > /dev/null 2>&1 \
+          || mpirun --oversubscribe --allow-run-as-root -np 2 ./bin/kadabra_mpi -v $v -t 1 -g tests/bridge.txt -N 5000 -s 9 -o $tmp/h.txt > /dev/null 2>&1
+        if cmp -s $tmp/s1.txt $tmp/h.txt; then echo "  ok   bridge $v 2 processes identical"; else echo "  FAIL bridge $v differs"; fail=1; fi
+    done
+fi
+
 rm -rf $tmp
 [ $fail = 0 ] && echo "ALL TESTS PASSED" || { echo "SOME TESTS FAILED"; exit 1; }

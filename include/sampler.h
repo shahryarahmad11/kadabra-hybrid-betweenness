@@ -21,13 +21,17 @@ typedef struct {
 } sampler_t;
 
 sampler_t *sampler_new(const graph_t *g, uint64_t seed, uint64_t stream);
-/* Restart the sampler's RNG on another stream (deterministic mode). */
-static inline void sampler_reseed(sampler_t *S, uint64_t seed, uint64_t stream) { rng_seed(&S->rng, seed, stream); }
 void       sampler_free(sampler_t *S);
 
 /* Draws one sample. Afterwards S->path[0..path_len) holds the interior vertices
  * (empty if t is unreachable from s or s,t are adjacent). Returns path_len. */
 int32_t    sampler_sample(sampler_t *S);
+
+/* Deterministic mode: sample number idx always uses the same random stream,
+ * whichever thread or machine draws it. */
+static inline void sampler_reseed(sampler_t *S, uint64_t seed, uint64_t idx) {
+    rng_seed(&S->rng, seed, idx + 1);
+}
 
 /* Same, but for a given pair (used by deterministic mode and tests). */
 int32_t    sampler_sample_pair(sampler_t *S, int32_t s, int32_t t);

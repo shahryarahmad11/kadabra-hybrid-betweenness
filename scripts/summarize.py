@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 """Parse RESULT/COMPARE lines into a CSV (one row per run) and print medians per configuration.
-A configuration is (host, graph, version, threads, lambda, topk). Speedup is against the
-median S1 run on the same host, graph, lambda and topk:
-  speedup   = S1 t_total / t_total   (time to solution; tau varies from run to run)
-  rate_up   = samples_per_s / S1 samples_per_s   (sampling throughput; not affected by tau)
 usage: summarize.py file1.txt [file2.txt ...] [--out summary.csv]"""
 import sys, os, csv, statistics as st
 
@@ -23,18 +19,19 @@ for path in args:
             d = kv(line); d["host"] = host
             if d.get("version") == "S0":
                 brandes.append(d); last = None
+            elif d.get("version", "").endswith("-det"):
+                last = None                      # deterministic checks are reported separately
             else:
                 rows.append(d); last = d
         elif line.startswith("COMPARE") and last is not None:
             last.update({"c_" + k: v for k, v in kv(line).items()}); last = None
 
 def gname(d): return os.path.basename(d["graph"]).split(".")[0]
-for d in rows:                      # Phase 1 files have no threads field
-    d.setdefault("threads", "1"); d.setdefault("version", "S1")
-cols = ["host", "graph", "directed", "n", "arcs", "version", "threads", "lambda", "topk", "seed", "vd",
-        "omega", "tau", "drawn", "early", "checks", "t_total", "t_pilot", "t_sample", "t_check",
-        "t_lock", "t_merge", "samples_per_s",
-        "c_max_abs_err", "c_mean_abs_err", "c_within_lambda", "c_topk_overlap"]
+cols = ["host", "graph", "directed", "n", "arcs", "version", "procs", "nodes", "threads", "protocol", "split", "epoch",
+        "lambda", "topk", "seed", "vd", "omega",
+        "tau", "early", "t_total", "t_sample", "t_check", "samples_per_s",
+        "checks", "full_checks", "bytes_per_check", "bytes_sent_per_node", "t_bcast", "t_comm",
+        "node_samples", "c_max_abs_err", "c_mean_abs_err", "c_within_lambda", "c_topk_overlap"]
 if out:
     base = os.path.splitext(out)[0]
     with open(out, "w", newline="") as f:
@@ -49,42 +46,34 @@ for d in brandes:
     print(f"  {d['host']:<14} {gname(d):<22} threads={d['threads']:<3} t={float(d['t_total']):.2f}s")
 groups = {}
 for d in rows:
-    groups.setdefault((d["host"], gname(d), d["version"], int(d["threads"]), d["lambda"], d["topk"]), []).append(d)
-
-def med(ds, key):
-    vals = [float(x[key]) for x in ds if x.get(key, "") != ""]
-    return st.median(vals) if vals else float("nan")
-
-base = {}                          # S1 reference per (host, graph, lambda, topk)
-for (h, g, v, t, l, k), ds in groups.items():
-    if v == "S1": base[(h, g, l, k)] = (med(ds, "t_total"), med(ds, "samples_per_s"))
-
-print(f"\n{'host':<13} {'graph':<18} {'ver':<4} {'T':>3} {'lambda':<7} {'k':<4} {'runs':<4} "
-      f"{'tau/om':<7} {'t_total':<8} {'speedup':<8} {'rate_up':<8} {'eff':<6} {'lock%':<6} "
-      f"{'checks':<7} {'max_err':<9} {'within':<6} topk_ovl")
+    d.setdefault("threads", "1")
+    cfg = d.get("nodes", d["host"])
+    if "protocol" in d:
+        cfg += f" {d['protocol']} {d['split']} ep={d['epoch']}"
+    groups.setdefault((d["host"], gname(d), d["version"], int(d["threads"]), cfg, d["lambda"], d["topk"]), []).append(d)
+s1 = {}
+for (h, g, v, T, cfg, l, k), ds in groups.items():
+    if v == "S1": s1[(h, g, l, k)] = st.median(float(x["t_total"]) for x in ds)
+print(f"\n{'graph':<19} {'ver':<4} {'T':<3} {'lambda':<7} {'k':<4} {'runs':<5} {'tau/om':<7} "
+      f"{'t_total':<9} {'speedup':<8} {'samples/s':<10} {'max_err':<9} {'within':<7} {'B/check':<8} {'t_comm':<7} config")
 med_rows = []
-for key in sorted(groups, key=lambda x: (x[0], x[1], float(x[4]), int(x[5]), x[2] != "S1", x[2], x[3])):
-    h, g, v, t, l, k = key; ds = groups[key]
-    errs = [float(x["c_max_abs_err"]) for x in ds if x.get("c_max_abs_err")]
-    within = sum(int(x.get("c_within_lambda", 0) or 0) for x in ds)
+for (h, g, v, T, cfg, l, k), ds in sorted(groups.items()):
+    m = lambda key: st.median(float(x[key]) for x in ds)
+    errs = [float(x.get("c_max_abs_err", "nan")) for x in ds]
+    within = sum(int(x.get("c_within_lambda", 0)) for x in ds)
     ovl = [x.get("c_topk_overlap", "") for x in ds]
-    tt, rate = med(ds, "t_total"), med(ds, "samples_per_s")
-    bt, brate = base.get((h, g, l, k), (float("nan"), float("nan")))
-    sp, ru = bt / tt, rate / brate
-    lock = 100.0 * med(ds, "t_lock") / med(ds, "t_sample") if v == "P1" else float("nan")
-    r = dict(host=h, graph=g, version=v, threads=t, **{"lambda": l}, topk=k, runs=len(ds),
-             tau_over_omega=round(med(ds, "tau") / med(ds, "omega"), 3), t_total=round(tt, 4),
-             speedup=round(sp, 3), rate_up=round(ru, 3), efficiency=round(ru / t, 3),
-             lock_pct=round(lock, 1), checks=med(ds, "checks"),
-             samples_per_s=round(rate), max_err=max(errs) if errs else "",
-             within=f"{within}/{len(ds)}" if k == "0" and errs else "", topk_overlap=" ".join(ovl))
+    base = s1.get((h, g, l, k))
+    spd = round(base / m("t_total"), 2) if base else ""
+    bpc = ds[0].get("bytes_per_check", "")
+    tcomm = round(m("t_comm"), 3) if "t_comm" in ds[0] else ""
+    r = dict(host=h, graph=g, version=v, threads=T, config=cfg, **{"lambda": l}, topk=k, runs=len(ds),
+             speedup_vs_S1=spd, bytes_per_check=bpc, t_comm=tcomm,
+             tau_over_omega=round(m("tau") / m("omega"), 3), t_total=round(m("t_total"), 4),
+             samples_per_s=round(m("samples_per_s")), max_err=max(errs),
+             within=f"{within}/{len(ds)}" if k == "0" else "", topk_overlap=" ".join(ovl))
     med_rows.append(r)
-    me = f"{r['max_err']:.2e}" if errs else "-"
-    lk = f"{lock:.1f}" if v == "P1" else "-"
-    ck = f"{r['checks']:.0f}" if r['checks'] == r['checks'] else "-"
-    print(f"{h:<13} {g:<18} {v:<4} {t:>3} {l:<7} {k:<4} {len(ds):<4} {r['tau_over_omega']:<7} "
-          f"{tt:<8.4f} {sp:<8.2f} {ru:<8.2f} {ru / t:<6.2f} {lk:<6} {ck:<7} {me:<9} "
-          f"{r['within']:<6} {r['topk_overlap']}")
+    print(f"{g[:19]:<19} {v:<4} {T:<3} {l:<7} {k:<4} {len(ds):<5} {r['tau_over_omega']:<7} {r['t_total']:<9} "
+          f"{str(spd):<8} {r['samples_per_s']:<10} {r['max_err']:<9.2e} {r['within']:<7} {str(bpc):<8} {str(tcomm):<7} {cfg}")
 if out and med_rows:
     with open(os.path.splitext(out)[0] + "_medians.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(med_rows[0].keys())); w.writeheader(); w.writerows(med_rows)

@@ -8,20 +8,22 @@ else
 endif
 CFLAGS  ?= -O3 $(TUNE) -fopenmp -Wall -Wextra -std=gnu11 -Iinclude
 LDLIBS  := -lm
+MPICC   ?= mpicc
 
 BIN     := bin
 COMMON  := src/graph.c src/sampler.c src/kadabra.c src/kadabra_omp.c src/brandes.c
 HDRS    := $(wildcard include/*.h)
 
-all: $(BIN)/kadabra $(BIN)/kadabra_seq $(BIN)/brandes
+all: $(BIN)/kadabra_seq $(BIN)/kadabra_omp $(BIN)/brandes $(BIN)/kadabra_mpi
 
-# bin/kadabra: S1 / P1 / P2 selected with -v (default P2)
-$(BIN)/kadabra: src/main_kadabra.c $(COMMON) $(HDRS) | $(BIN)
-	$(CC) $(CFLAGS) -DDEFAULT_VERSION='"P2"' -o $@ src/main_kadabra.c $(COMMON) $(LDLIBS)
-
-# bin/kadabra_seq: same program, default S1 (used by the Phase 1 scripts)
 $(BIN)/kadabra_seq: src/main_kadabra.c $(COMMON) $(HDRS) | $(BIN)
 	$(CC) $(CFLAGS) -o $@ src/main_kadabra.c $(COMMON) $(LDLIBS)
+
+$(BIN)/kadabra_omp: src/main_omp.c $(COMMON) $(HDRS) | $(BIN)
+	$(CC) $(CFLAGS) -o $@ src/main_omp.c $(COMMON) $(LDLIBS)
+
+$(BIN)/kadabra_mpi: src/kadabra_mpi.c $(COMMON) $(HDRS) | $(BIN)
+	$(MPICC) $(CFLAGS) -o $@ src/kadabra_mpi.c $(COMMON) $(LDLIBS)
 
 $(BIN)/brandes: src/main_brandes.c $(COMMON) $(HDRS) | $(BIN)
 	$(CC) $(CFLAGS) -o $@ src/main_brandes.c $(COMMON) $(LDLIBS)
@@ -31,6 +33,8 @@ $(BIN):
 
 test: all
 	bash tests/run_tests.sh
-	bash tests/run_tests_omp.sh
+
+clean:
+	rm -rf $(BIN)
 
 .PHONY: all test clean

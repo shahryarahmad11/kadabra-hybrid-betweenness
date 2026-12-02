@@ -1,0 +1,28 @@
+RESULT version=S0 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 threads=1 t_load=0.0134 t_total=1.6866
+RESULT version=S0 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 threads=4 t_load=0.0098 t_total=0.4092
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.01 delta=0.1 topk=0 seed=1 vd=11 omega=34979 pilot=349 tau=34979 early=0 t_load=0.0111 t_diam=0.0002 t_pilot=0.0129 t_sample=1.0311 t_check=0.0000 t_total=1.0442 edges_visited=220563540 samples_per_s=33839.9
+COMPARE n=4039 max_abs_err=3.537e-03 mean_abs_err=2.146e-05 within_lambda=1 topk=10 topk_overlap=9/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.01 delta=0.1 topk=0 seed=2 vd=11 omega=34979 pilot=349 tau=34979 early=0 t_load=0.0089 t_diam=0.0002 t_pilot=0.0150 t_sample=0.9111 t_check=0.0000 t_total=0.9263 edges_visited=221618972 samples_per_s=38146.4
+COMPARE n=4039 max_abs_err=3.929e-03 mean_abs_err=2.221e-05 within_lambda=1 topk=10 topk_overlap=9/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.01 delta=0.1 topk=0 seed=3 vd=11 omega=34979 pilot=349 tau=34979 early=0 t_load=0.0091 t_diam=0.0002 t_pilot=0.0117 t_sample=0.9293 t_check=0.0000 t_total=0.9413 edges_visited=218650859 samples_per_s=37540.3
+COMPARE n=4039 max_abs_err=5.946e-03 mean_abs_err=2.443e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.01 delta=0.1 topk=0 seed=4 vd=11 omega=34979 pilot=349 tau=34979 early=0 t_load=0.0092 t_diam=0.0002 t_pilot=0.0119 t_sample=0.9480 t_check=0.0000 t_total=0.9601 edges_visited=219103561 samples_per_s=36804.2
+COMPARE n=4039 max_abs_err=3.553e-03 mean_abs_err=2.261e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.01 delta=0.1 topk=0 seed=5 vd=11 omega=34979 pilot=349 tau=34979 early=0 t_load=0.0115 t_diam=0.0003 t_pilot=0.0109 t_sample=0.9773 t_check=0.0000 t_total=0.9884 edges_visited=222973636 samples_per_s=35751.7
+COMPARE n=4039 max_abs_err=3.917e-03 mean_abs_err=2.307e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=0 seed=1 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0090 t_diam=0.0002 t_pilot=0.0377 t_sample=3.7811 t_check=0.0001 t_total=3.8191 edges_visited=881163219 samples_per_s=37004.9
+COMPARE n=4039 max_abs_err=1.490e-03 mean_abs_err=1.059e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=0 seed=2 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0092 t_diam=0.0002 t_pilot=0.0410 t_sample=3.7545 t_check=0.0001 t_total=3.7957 edges_visited=886560974 samples_per_s=37232.2
+COMPARE n=4039 max_abs_err=2.298e-03 mean_abs_err=1.078e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=0 seed=3 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0085 t_diam=0.0002 t_pilot=0.0410 t_sample=4.2770 t_check=0.0002 t_total=4.3183 edges_visited=881044890 samples_per_s=32726.9
+COMPARE n=4039 max_abs_err=1.385e-03 mean_abs_err=1.123e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=0 seed=4 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0095 t_diam=0.0002 t_pilot=0.0402 t_sample=4.0248 t_check=0.0002 t_total=4.0654 edges_visited=882595288 samples_per_s=34763.9
+COMPARE n=4039 max_abs_err=1.632e-03 mean_abs_err=1.158e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=0 seed=5 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0201 t_diam=0.0004 t_pilot=0.0529 t_sample=3.9979 t_check=0.0001 t_total=4.0513 edges_visited=881780842 samples_per_s=34885.3
+COMPARE n=4039 max_abs_err=1.941e-03 mean_abs_err=1.211e-05 within_lambda=1 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=10 seed=1 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0093 t_diam=0.0002 t_pilot=0.0377 t_sample=3.8247 t_check=0.0189 t_total=3.8815 edges_visited=881163219 samples_per_s=36587.7
+COMPARE n=4039 max_abs_err=1.490e-03 mean_abs_err=1.059e-05 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=10 seed=2 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0095 t_diam=0.0002 t_pilot=0.0428 t_sample=3.7197 t_check=0.0195 t_total=3.7823 edges_visited=886560974 samples_per_s=37558.1
+COMPARE n=4039 max_abs_err=2.298e-03 mean_abs_err=1.078e-05 topk=10 topk_overlap=10/10
+RESULT version=S1 graph=/opt/kadabra/data/facebook_combined.txt directed=0 n=4039 arcs=176468 lambda=0.005 delta=0.1 topk=10 seed=3 vd=11 omega=139915 pilot=1399 tau=139915 early=0 t_load=0.0166 t_diam=0.0002 t_pilot=0.0377 t_sample=3.6458 t_check=0.0194 t_total=3.7031 edges_visited=881044890 samples_per_s=38363.6
+COMPARE n=4039 max_abs_err=1.385e-03 mean_abs_err=1.123e-05 topk=10 topk_overlap=10/10

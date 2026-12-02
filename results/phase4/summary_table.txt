@@ -1,0 +1,90 @@
+Exact Brandes
+
+graph               ver  T   lambda  k    runs  tau/om  t_total   speedup  samples/s  max_err   within  B/check  t_comm  config
+com-amazon          H1   1   0.005   0    5     0.383   8.3219    1.07     8557       1.44e-03  5/5     2678912  0.016   lima-ubuntu ibarrier equal ep=359
+com-amazon          H1   1   0.005   0    5     0.392   41.9937   0.21     1757       1.55e-03  5/5     2678912  38.679  lima-ubuntu+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H1   1   0.005   0    5     0.417   52.2926   0.17     1470       1.37e-03  5/5     2678912  49.197  lima-ubuntu+Surface ibarrier equal ep=359
+com-amazon          H1   10  0.005   0    5     0.395   486.9628  0.02     153        1.28e-03  5/5     2678912  483.418 lima-ubuntu+Surface+Hp-Elitebook allreduce equal ep=359
+com-amazon          H1   10  0.005   0    5     0.613   7.4018    1.21     14134      1.17e-03  5/5     2678912  5.405   lima-ubuntu+Surface+Hp-Elitebook iallreduce equal ep=359
+com-amazon          H1   10  0.005   0    5     0.42    10.9086   0.82     7254       1.27e-03  5/5     2678912  8.075   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=1000
+com-amazon          H1   10  0.005   0    5     0.897   7.4413    1.2      21597      9.58e-04  5/5     2678912  4.684   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=16000
+com-amazon          H1   10  0.005   0    10    0.41    20.5357   0.44     3863       1.30e-03  10/10   2678912  17.404  lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H1   10  0.005   10   3     0.399   14.9613            4956       9.06e-04          2678912  12.535  lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H1   10  0.005   100  3     0.419   16.5686            4655       8.35e-04          2678912  13.978  lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H1   10  0.005   0    5     0.585   7.6733    1.16     12770      1.21e-03  5/5     2678912  5.105   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=4000
+com-amazon          H2   1   0.005   0    5     0.383   8.0923    1.1      8740       1.44e-03  5/5     21784    0.001   lima-ubuntu ibarrier equal ep=359
+com-amazon          H2   1   0.005   0    5     0.395   9.1931    0.97     7940       1.54e-03  5/5     21784    5.929   lima-ubuntu+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H2   1   0.005   0    5     0.415   8.243     1.08     9282       1.45e-03  5/5     21784    5.407   lima-ubuntu+Surface ibarrier equal ep=359
+com-amazon          H2   10  0.005   0    5     0.405   4.4974    1.99     16596      1.11e-03  5/5     21784    1.972   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H3   1   0.005   0    5     0.383   8.1217    1.1      8779       1.44e-03  5/5     21784    0.001   lima-ubuntu ibarrier rate ep=359
+com-amazon          H3   1   0.005   0    5     0.391   10.5966   0.84     6653       1.61e-03  5/5     21784    3.658   lima-ubuntu+Hp-Elitebook ibarrier rate ep=359
+com-amazon          H3   1   0.005   0    5     0.411   9.2753    0.96     8169       1.53e-03  5/5     21784    3.182   lima-ubuntu+Surface ibarrier rate ep=359
+com-amazon          H3   10  0.005   0    5     0.399   14.855    0.6      5198       1.11e-03  5/5     21784    9.987   lima-ubuntu+Surface+Hp-Elitebook allreduce rate ep=359
+com-amazon          H3   10  0.005   0    5     0.399   4.481     1.99     17243      1.31e-03  5/5     21784    1.681   lima-ubuntu+Surface+Hp-Elitebook iallreduce rate ep=359
+com-amazon          H3   10  0.005   0    5     0.414   4.9884    1.79     16100      1.17e-03  5/5     21784    1.825   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=1000
+com-amazon          H3   10  0.005   0    5     0.465   4.675     1.91     17169      1.32e-03  5/5     21784    0.831   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=16000
+com-amazon          H3   10  0.01    0    5     0.508   2.9863             7769       2.70e-03  5/5     21784    0.783   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=256
+com-amazon          H3   10  0.005   0    10    0.386   5.0992    1.75     14430      1.21e-03  10/10   21784    2.268   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=359
+com-amazon          H3   10  0.005   10   3     0.399   4.8223             15250      9.09e-04          21784    2.254   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=359
+com-amazon          H3   10  0.005   100  3     0.415   4.8478             15212      9.18e-04          21784    2.251   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=359
+com-amazon          H3   10  0.005   0    5     0.409   4.9974    1.79     14462      1.35e-03  5/5     21784    1.192   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=4000
+com-amazon          P2   10  0.005   0    5     0.397   2.5305    3.53     28698      1.51e-03  5/5                      lima-ubuntu
+com-amazon          S1   1   0.005   0    5     0.403   8.9364    1.0      8445       1.64e-03  5/5                      lima-ubuntu
+facebook_combined   H1   1   0.005   0    5     1.0     2.2794    1.19     61996      3.05e-03  5/5     32320    0.001   lima-ubuntu ibarrier equal ep=279
+facebook_combined   H1   1   0.005   0    5     1.004   2.8238    0.96     50237      2.28e-03  5/5     32320    2.463   lima-ubuntu+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H1   1   0.005   0    5     1.005   2.6524    1.03     53524      2.59e-03  5/5     32320    2.352   lima-ubuntu+Surface ibarrier equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.0     38.4674   0.07     3674       3.45e-03  5/5     32320    38.022  lima-ubuntu+Surface+Hp-Elitebook allreduce equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.328   0.4325    6.3      406694     3.66e-03  5/5     32320    0.365   lima-ubuntu+Surface+Hp-Elitebook iallreduce equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.133   0.5858    4.65     263161     3.57e-03  5/5     32320    0.498   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=1000
+facebook_combined   H1   10  0.005   0    5     1.253   0.3967    6.87     443421     3.37e-03  5/5     32320    0.281   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=16000
+facebook_combined   H1   10  0.005   0    10    1.026   0.5131    5.31     281421     3.39e-03  10/10   32320    0.444   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H1   10  0.005   10   3     1.065   0.5154             279822     3.24e-03          32320    0.409   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H1   10  0.005   100  3     1.024   0.6029             239871     3.67e-03          32320    0.514   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.083   0.4569    5.96     336290     3.42e-03  5/5     32320    0.376   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=4000
+facebook_combined   H2   1   0.005   0    5     1.0     2.1061    1.29     67098      3.05e-03  5/5     6736     0.0     lima-ubuntu ibarrier equal ep=279
+facebook_combined   H2   1   0.005   0    5     1.004   2.3099    1.18     62047      2.21e-03  5/5     6736     1.906   lima-ubuntu+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H2   1   0.005   0    5     1.007   2.4294    1.12     58590      2.71e-03  5/5     6736     2.09    lima-ubuntu+Surface ibarrier equal ep=279
+facebook_combined   H2   10  0.005   0    5     1.026   0.4357    6.25     332736     3.06e-03  5/5     6736     0.356   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H3   1   0.005   0    5     1.0     2.1049    1.29     67135      3.05e-03  5/5     6736     0.0     lima-ubuntu ibarrier rate ep=279
+facebook_combined   H3   1   0.005   0    5     1.004   2.1732    1.25     65305      2.33e-03  5/5     6736     1.81    lima-ubuntu+Hp-Elitebook ibarrier rate ep=279
+facebook_combined   H3   1   0.005   0    5     1.003   2.3995    1.14     59198      2.88e-03  5/5     6736     1.937   lima-ubuntu+Surface ibarrier rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.0     30.584    0.09     4621       4.03e-03  5/5     6736     29.823  lima-ubuntu+Surface+Hp-Elitebook allreduce rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.047   0.3421    7.96     432086     4.03e-03  5/5     6736     0.262   lima-ubuntu+Surface+Hp-Elitebook iallreduce rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.036   0.4729    5.76     311114     3.27e-03  5/5     6736     0.384   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=1000
+facebook_combined   H3   10  0.005   0    5     1.237   0.5216    5.22     310336     3.34e-03  5/5     6736     0.316   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=16000
+facebook_combined   H3   10  0.01    0    5     1.29    0.1687             291264     6.01e-03  5/5     6736     0.108   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=256
+facebook_combined   H3   10  0.005   0    10    1.096   0.5042    5.4      298946     3.23e-03  10/10   6736     0.412   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=279
+facebook_combined   H3   10  0.005   10   3     1.088   0.4874             313644     3.46e-03          6736     0.39    lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=279
+facebook_combined   H3   10  0.005   100  3     1.036   0.4836             309942     3.14e-03          6736     0.403   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.055   0.4456    6.11     352787     3.19e-03  5/5     6736     0.307   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=4000
+facebook_combined   P2   10  0.005   0    5     1.0     0.4456    6.11     323438     3.18e-03  5/5                      lima-ubuntu
+facebook_combined   S1   1   0.005   0    5     1.0     2.7238    1.0      51884      2.30e-03  5/5                      lima-ubuntu
+soc-Epinions1       H1   1   0.005   0    5     0.212   0.3432    1.22     268540     9.21e-04  5/5     607040   0.001   lima-ubuntu ibarrier equal ep=799
+soc-Epinions1       H1   1   0.005   0    5     0.219   3.8241    0.11     23743      8.92e-04  5/5     607040   3.495   lima-ubuntu+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H1   1   0.005   0    5     0.219   3.422     0.12     27949      7.95e-04  5/5     607040   2.946   lima-ubuntu+Surface ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     0.214   80.4191   0.01     1180       7.01e-04  5/5     607040   79.481  lima-ubuntu+Surface+Hp-Elitebook allreduce equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     3.587   1.9719    0.21     722854     2.36e-04  5/5     607040   1.652   lima-ubuntu+Surface+Hp-Elitebook iallreduce equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     1.101   1.1926    0.35     387548     4.16e-04  5/5     607040   0.543   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=1000
+soc-Epinions1       H1   10  0.005   0    5     0.815   1.0621    0.4      268592     6.35e-04  5/5     607040   0.436   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=16000
+soc-Epinions1       H1   10  0.005   0    5     0.756   1.0904    0.39     262987     4.46e-04  5/5     607040   0.478   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=4000
+soc-Epinions1       H1   10  0.005   0    10    0.825   1.0521    0.4      331790     7.81e-04  10/10   607040   0.463   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   10   3     0.771   1.1473             272080     6.48e-04          607040   0.486   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   100  3     0.919   1.1896             312403     5.35e-04          607040   0.557   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H2   1   0.005   0    5     0.212   0.3324    1.26     264666     9.21e-04  5/5     11424    0.0     lima-ubuntu ibarrier equal ep=799
+soc-Epinions1       H2   1   0.005   0    5     0.219   0.6155    0.68     142795     7.50e-04  5/5     11424    0.329   lima-ubuntu+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H2   1   0.005   0    5     0.216   0.7097    0.59     127178     8.27e-04  5/5     11424    0.311   lima-ubuntu+Surface ibarrier equal ep=799
+soc-Epinions1       H2   10  0.005   0    5     0.622   0.6914    0.61     341800     7.00e-04  5/5     11424    0.206   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H3   1   0.005   0    5     0.212   0.3503    1.2      252294     9.21e-04  5/5     11424    0.0     lima-ubuntu ibarrier rate ep=799
+soc-Epinions1       H3   1   0.005   0    5     0.219   0.6866    0.61     131743     6.81e-04  5/5     11424    0.343   lima-ubuntu+Hp-Elitebook ibarrier rate ep=799
+soc-Epinions1       H3   1   0.005   0    5     0.22    0.6665    0.63     133731     7.54e-04  5/5     11424    0.341   lima-ubuntu+Surface ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.216   4.9491    0.08     17114      1.26e-03  5/5     11424    4.184   lima-ubuntu+Surface+Hp-Elitebook allreduce rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.787   0.8184    0.51     389333     6.44e-04  5/5     11424    0.255   lima-ubuntu+Surface+Hp-Elitebook iallreduce rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.731   0.8111    0.52     372773     6.34e-04  5/5     11424    0.226   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=1000
+soc-Epinions1       H3   10  0.005   0    5     1.017   0.7541    0.56     450316     5.16e-04  5/5     11424    0.247   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=16000
+soc-Epinions1       H3   10  0.01    0    5     3.768   0.8806             440530     4.87e-04  5/5     11424    0.255   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=256
+soc-Epinions1       H3   10  0.005   0    5     1.021   0.74      0.57     479888     4.36e-04  5/5     11424    0.267   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=4000
+soc-Epinions1       H3   10  0.005   0    10    1.067   0.935     0.45     447838     5.17e-04  10/10   11424    0.308   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   10   3     0.706   0.729              372894     6.92e-04          11424    0.209   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   100  3     0.731   0.8024             365238     6.59e-04          11424    0.213   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=799
+soc-Epinions1       P2   10  0.005   0    5     0.214   0.1018    4.13     994428     1.13e-03  5/5                      lima-ubuntu
+soc-Epinions1       S1   1   0.005   0    5     0.216   0.4201    1.0      216200     7.99e-04  5/5                      lima-ubuntu

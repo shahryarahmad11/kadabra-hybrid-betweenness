@@ -1,0 +1,154 @@
+Exact Brandes
+
+graph               ver  T   lambda  k    runs  tau/om  t_total   speedup  samples/s  max_err   within  B/check  t_comm  config
+com-amazon          P1   1   0.005   0    5     0.383   11.6922   0.96     6016       1.44e-03  4/5                      lima-ubuntu
+com-amazon          P1   1   0.005   10   5     0.333   13.0191   0.69     4850       1.57e-03                           lima-ubuntu
+com-amazon          P1   1   0.005   100  2     0.386   14.8069   0.79     4911       9.30e-04                           lima-ubuntu
+com-amazon          P1   1   0.01    0    5     0.507   3.9438    0.83     5971       nan       3/5                      lima-ubuntu
+com-amazon          P1   4   0.005   0    3     0.413   3.1407    3.58     24415      1.50e-03  3/3                      lima-ubuntu
+com-amazon          P1   4   0.005   10   5     0.379   3.068     2.93     25079      1.62e-03                           lima-ubuntu
+com-amazon          P1   4   0.005   100  5     0.393   3.2455    3.62     24031      1.59e-03                           lima-ubuntu
+com-amazon          P1   6   0.005   0    5     0.379   2.6165    4.3      27039      1.56e-03  5/5                      lima-ubuntu
+com-amazon          P1   6   0.005   10   5     0.377   2.8345    3.17     26511      1.70e-03                           lima-ubuntu
+com-amazon          P1   6   0.005   100  5     0.385   3.1615    3.72     24490      1.64e-03                           lima-ubuntu
+com-amazon          P1   6   0.01    0    5     0.507   0.9187    3.57     26679      2.04e-03  4/5                      lima-ubuntu
+com-amazon          P1   8   0.005   0    5     0.393   2.7982    4.02     26228      1.22e-03  4/5                      lima-ubuntu
+com-amazon          P1   8   0.005   10   5     0.369   4.2683    2.1      17132      nan                                lima-ubuntu
+com-amazon          P1   8   0.005   100  5     0.393   3.2371    3.63     24488      nan                                lima-ubuntu
+com-amazon          P1   8   0.01    0    5     0.495   0.8557    3.84     26940      2.04e-03  5/5                      lima-ubuntu
+com-amazon          P1   10  0.005   0    5     0.395   2.4947    4.51     29873      1.34e-03  5/5                      lima-ubuntu
+com-amazon          P1   10  0.005   10   5     0.355   2.3203    3.87     31316      nan                                lima-ubuntu
+com-amazon          P1   10  0.005   100  5     0.393   2.9159    4.03     27481      8.92e-04                           lima-ubuntu
+com-amazon          P1   10  0.01    0    5     0.501   0.9011    3.64     25889      2.55e-03  5/5                      lima-ubuntu
+com-amazon          P2   1   0.005   0    5     0.383   9.8712    1.14     7311       nan       2/5                      lima-ubuntu
+com-amazon          P2   1   0.005   10   5     0.333   8.6529    1.04     7753       nan                                lima-ubuntu
+com-amazon          P2   1   0.005   100  5     0.383   9.3294    1.26     7406       1.44e-03                           lima-ubuntu
+com-amazon          P2   1   0.01    0    5     0.507   2.8234    1.16     8268       2.35e-03  3/5                      lima-ubuntu
+com-amazon          P2   2   0.005   0    5     0.377   6.013     1.87     11627      1.13e-03  5/5                      lima-ubuntu
+com-amazon          P2   2   0.005   10   5     0.347   5.5736    1.61     12692      1.23e-03                           lima-ubuntu
+com-amazon          P2   2   0.005   100  5     0.393   6.2655    1.88     12046      1.06e-03                           lima-ubuntu
+com-amazon          P2   2   0.01    0    5     0.518   1.9359    1.7      12448      2.76e-03  5/5                      lima-ubuntu
+com-amazon          P2   4   0.005   0    5     0.389   3.4849    3.23     21146      1.48e-03  5/5                      lima-ubuntu
+com-amazon          P2   4   0.005   10   5     0.371   3.348     2.68     21936      1.45e-03                           lima-ubuntu
+com-amazon          P2   4   0.005   100  5     0.393   3.5466    3.32     22188      nan                                lima-ubuntu
+com-amazon          P2   4   0.01    0    5     0.495   1.0767    3.05     21497      2.20e-03  5/5                      lima-ubuntu
+com-amazon          P2   6   0.005   0    5     0.399   3.1292    3.59     24063      1.55e-03  5/5                      lima-ubuntu
+com-amazon          P2   6   0.005   10   5     0.361   3.054     2.94     23300      1.89e-03                           lima-ubuntu
+com-amazon          P2   6   0.005   100  5     0.389   3.2114    3.66     23686      1.62e-03                           lima-ubuntu
+com-amazon          P2   6   0.01    0    5     0.501   1.0244    3.2      23386      2.91e-03  5/5                      lima-ubuntu
+com-amazon          P2   8   0.005   0    5     0.397   2.845     3.95     26166      1.22e-03  5/5                      lima-ubuntu
+com-amazon          P2   8   0.005   10   5     0.369   3.2685    2.75     22647      1.50e-03                           lima-ubuntu
+com-amazon          P2   8   0.005   100  5     0.387   2.9432    4.0      25916      1.61e-03                           lima-ubuntu
+com-amazon          P2   8   0.01    0    5     0.501   0.9419    3.48     25223      2.36e-03  5/5                      lima-ubuntu
+com-amazon          P2   10  0.005   0    5     0.395   2.97      3.79     24617      9.45e-04  5/5                      lima-ubuntu
+com-amazon          P2   10  0.005   10   5     0.345   2.7435    3.27     24958      1.27e-03                           lima-ubuntu
+com-amazon          P2   10  0.005   100  5     0.395   3.1977    3.68     25087      1.14e-03                           lima-ubuntu
+com-amazon          P2   10  0.01    0    5     0.484   0.954     3.44     23455      2.40e-03  5/5                      lima-ubuntu
+com-amazon          S1   1   0.005   0    5     0.403   11.2466   1.0      6505       1.64e-03  5/5                      lima-ubuntu
+com-amazon          S1   1   0.005   10   5     0.341   8.9754    1.0      7113       1.77e-03                           lima-ubuntu
+com-amazon          S1   1   0.005   100  5     0.403   11.7622   1.0      6482       1.42e+00                           lima-ubuntu
+com-amazon          S1   1   0.01    0    5     0.495   3.2825    1.0      6948       2.50e-03  5/5                      lima-ubuntu
+facebook_combined   P1   1   0.005   0    5     1.0     2.8906    0.78     48890      3.05e-03  5/5                      lima-ubuntu
+facebook_combined   P1   1   0.005   10   5     1.0     2.4131    0.92     58779      3.05e-03                           lima-ubuntu
+facebook_combined   P1   1   0.005   100  5     1.0     2.917     0.98     48694      3.05e-03                           lima-ubuntu
+facebook_combined   P1   1   0.01    0    5     1.0     0.5658    1.02     62459      7.51e-03  5/5                      lima-ubuntu
+facebook_combined   P1   2   0.005   0    5     1.0     1.3831    1.62     102186     2.73e-03  5/5                      lima-ubuntu
+facebook_combined   P1   2   0.005   10   5     1.0     1.4452    1.54     98311      2.60e-03                           lima-ubuntu
+facebook_combined   P1   2   0.005   100  5     1.0     1.6077    1.78     88818      2.62e-03                           lima-ubuntu
+facebook_combined   P1   2   0.01    0    5     1.0     0.3603    1.6      98118      5.71e-03  5/5                      lima-ubuntu
+facebook_combined   P1   4   0.005   0    5     1.0     1.0309    2.18     137109     3.30e-03  5/5                      lima-ubuntu
+facebook_combined   P1   4   0.005   10   5     1.0     0.9839    2.26     145516     3.32e-03                           lima-ubuntu
+facebook_combined   P1   4   0.005   100  5     1.0     0.9303    3.07     155104     nan                                lima-ubuntu
+facebook_combined   P1   4   0.01    0    5     1.0     0.194     2.97     182298     6.13e-03  4/5                      lima-ubuntu
+facebook_combined   P1   6   0.005   0    5     1.0     0.5888    3.81     240120     4.16e-03  4/5                      lima-ubuntu
+facebook_combined   P1   6   0.005   10   5     1.0     0.591     3.76     244731     4.36e-03                           lima-ubuntu
+facebook_combined   P1   6   0.005   100  5     1.0     0.6301    4.53     231240     2.26e-03                           lima-ubuntu
+facebook_combined   P1   6   0.01    0    5     1.0     0.1679    3.44     210726     5.23e-03  5/5                      lima-ubuntu
+facebook_combined   P1   8   0.005   0    5     1.0     0.5583    4.02     253255     3.21e-03  5/5                      lima-ubuntu
+facebook_combined   P1   8   0.005   10   5     1.0     0.5704    3.89     253004     3.35e-03                           lima-ubuntu
+facebook_combined   P1   8   0.005   100  5     1.0     0.6026    4.74     243616     3.53e-03                           lima-ubuntu
+facebook_combined   P1   8   0.01    0    5     1.0     0.1645    3.51     214983     4.86e-03  5/5                      lima-ubuntu
+facebook_combined   P1   10  0.005   0    5     1.0     0.4546    4.94     311067     3.87e-03  5/5                      lima-ubuntu
+facebook_combined   P1   10  0.005   10   5     1.0     0.5609    3.96     258846     3.07e-03                           lima-ubuntu
+facebook_combined   P1   10  0.005   100  5     1.0     0.5318    5.37     277587     3.86e-03                           lima-ubuntu
+facebook_combined   P1   10  0.01    0    5     1.0     0.154     3.75     229683     5.52e-03  5/5                      lima-ubuntu
+facebook_combined   P2   1   0.005   0    5     1.0     3.2095    0.7      44034      3.05e-03  5/5                      lima-ubuntu
+facebook_combined   P2   1   0.005   10   5     1.0     3.5273    0.63     40227      3.05e-03                           lima-ubuntu
+facebook_combined   P2   1   0.005   100  5     1.0     2.7565    1.04     51624      3.05e-03                           lima-ubuntu
+facebook_combined   P2   1   0.01    0    5     1.0     0.6245    0.92     56591      7.51e-03  5/5                      lima-ubuntu
+facebook_combined   P2   2   0.005   0    5     1.0     1.576     1.42     89926      2.56e-03  5/5                      lima-ubuntu
+facebook_combined   P2   2   0.005   10   5     1.0     1.3764    1.61     103244     2.01e-03                           lima-ubuntu
+facebook_combined   P2   2   0.005   100  5     1.0     1.3183    2.17     108474     1.95e-03                           lima-ubuntu
+facebook_combined   P2   2   0.01    0    5     1.0     0.4555    1.27     77902      5.54e-03  5/5                      lima-ubuntu
+facebook_combined   P2   4   0.005   0    5     1.0     0.7322    3.07     193710     3.01e-03  5/5                      lima-ubuntu
+facebook_combined   P2   4   0.005   10   5     1.0     0.6761    3.29     211663     3.19e-03                           lima-ubuntu
+facebook_combined   P2   4   0.005   100  5     1.0     0.6686    4.27     216508     3.24e-03                           lima-ubuntu
+facebook_combined   P2   4   0.01    0    5     1.0     0.1765    3.27     201178     7.40e-03  5/5                      lima-ubuntu
+facebook_combined   P2   6   0.005   0    5     1.0     0.536     4.19     265372     2.79e-03  4/5                      lima-ubuntu
+facebook_combined   P2   6   0.005   10   5     1.0     0.5419    4.1      265215     4.16e-03                           lima-ubuntu
+facebook_combined   P2   6   0.005   100  5     1.0     0.5586    5.11     260926     3.35e-03                           lima-ubuntu
+facebook_combined   P2   6   0.01    0    5     1.0     0.1307    4.41     272064     7.44e-03  5/5                      lima-ubuntu
+facebook_combined   P2   8   0.005   0    5     1.0     0.5137    4.37     279129     3.17e-03  5/5                      lima-ubuntu
+facebook_combined   P2   8   0.005   10   5     1.0     0.5355    4.15     271799     3.29e-03                           lima-ubuntu
+facebook_combined   P2   8   0.005   100  5     1.0     0.5436    5.25     272180     3.43e-03                           lima-ubuntu
+facebook_combined   P2   8   0.01    0    5     1.0     0.1254    4.6      284862     5.40e-03  5/5                      lima-ubuntu
+facebook_combined   P2   10  0.005   0    5     1.0     0.7117    3.15     205907     3.53e-03  5/5                      lima-ubuntu
+facebook_combined   P2   10  0.005   10   5     1.0     0.8033    2.77     203614     3.51e-03                           lima-ubuntu
+facebook_combined   P2   10  0.005   100  5     1.0     0.7797    3.66     209663     3.28e-03                           lima-ubuntu
+facebook_combined   P2   10  0.01    0    5     1.0     0.1855    3.11     197494     5.15e-03  5/5                      lima-ubuntu
+facebook_combined   S1   1   0.005   0    5     1.0     2.2453    1.0      62944      2.30e-03  5/5                      lima-ubuntu
+facebook_combined   S1   1   0.005   10   5     1.0     2.2215    1.0      63830      2.30e-03                           lima-ubuntu
+facebook_combined   S1   1   0.005   100  5     1.0     2.8564    1.0      49730      2.30e-03                           lima-ubuntu
+facebook_combined   S1   1   0.01    0    5     1.0     0.5768    1.0      61266      5.95e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   1   0.005   0    5     0.212   0.4459    0.98     210905     9.21e-04  5/5                      lima-ubuntu
+soc-Epinions1       P1   1   0.005   10   5     0.196   0.4528    0.87     208024     9.21e-04                           lima-ubuntu
+soc-Epinions1       P1   1   0.005   100  5     0.212   0.3792    1.32     251452     9.21e-04                           lima-ubuntu
+soc-Epinions1       P1   1   0.01    0    5     0.277   0.151     1.01     197253     1.34e-03  4/5                      lima-ubuntu
+soc-Epinions1       P1   2   0.005   0    5     0.214   0.2017    2.17     458288     9.75e-04  5/5                      lima-ubuntu
+soc-Epinions1       P1   2   0.005   10   5     0.194   0.2219    1.77     452721     9.03e-04                           lima-ubuntu
+soc-Epinions1       P1   2   0.005   100  5     0.214   0.2319    2.15     447934     8.23e-04                           lima-ubuntu
+soc-Epinions1       P1   2   0.01    0    5     0.282   0.0696    2.19     439715     1.57e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   4   0.005   0    5     0.204   0.1076    4.07     835457     1.26e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   4   0.005   10   5     0.182   0.1254    3.14     757748     1.38e-03                           lima-ubuntu
+soc-Epinions1       P1   4   0.005   100  5     0.208   0.1489    3.36     731712     1.09e-03                           lima-ubuntu
+soc-Epinions1       P1   4   0.01    0    5     0.274   0.0397    3.84     776441     1.64e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   6   0.005   0    5     0.214   0.0968    4.52     947948     1.45e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   6   0.005   10   5     0.21    0.1331    2.96     851439     1.26e-03                           lima-ubuntu
+soc-Epinions1       P1   6   0.005   100  5     0.202   0.1324    3.77     844546     1.37e-03                           lima-ubuntu
+soc-Epinions1       P1   6   0.01    0    5     0.277   0.0404    3.77     796335     1.70e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   8   0.005   0    5     0.214   0.0844    5.19     1118086    1.11e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   8   0.005   10   5     0.196   0.1199    3.28     911902     1.27e-03                           lima-ubuntu
+soc-Epinions1       P1   8   0.005   100  5     0.208   0.1334    3.75     877440     1.18e-03                           lima-ubuntu
+soc-Epinions1       P1   8   0.01    0    5     0.277   0.0336    4.54     950260     1.39e-03  4/5                      lima-ubuntu
+soc-Epinions1       P1   10  0.005   0    5     0.21    0.0762    5.74     1238689    1.13e-03  5/5                      lima-ubuntu
+soc-Epinions1       P1   10  0.005   10   5     0.192   0.1082    3.64     1027606    1.17e-03                           lima-ubuntu
+soc-Epinions1       P1   10  0.005   100  5     0.206   0.1228    4.07     958975     1.30e-03                           lima-ubuntu
+soc-Epinions1       P1   10  0.01    0    5     0.292   0.0318    4.8      1045858    1.67e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   1   0.005   0    5     0.212   0.4305    1.02     207385     9.21e-04  5/5                      lima-ubuntu
+soc-Epinions1       P2   1   0.005   10   5     0.196   0.3578    1.1      244733     9.21e-04                           lima-ubuntu
+soc-Epinions1       P2   1   0.005   100  5     0.212   0.4498    1.11     208670     9.21e-04                           lima-ubuntu
+soc-Epinions1       P2   1   0.01    0    5     0.277   0.1496    1.02     197541     1.34e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   2   0.005   0    5     0.214   0.2103    2.08     446034     9.98e-04  5/5                      lima-ubuntu
+soc-Epinions1       P2   2   0.005   10   5     0.194   0.2121    1.86     443362     9.49e-04                           lima-ubuntu
+soc-Epinions1       P2   2   0.005   100  5     0.214   0.2391    2.09     437107     1.01e-03                           lima-ubuntu
+soc-Epinions1       P2   2   0.01    0    5     0.277   0.0796    1.92     380839     1.63e-03  4/5                      lima-ubuntu
+soc-Epinions1       P2   4   0.005   0    5     0.206   0.1323    3.31     704703     1.22e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   4   0.005   10   5     0.188   0.1339    2.94     757154     1.26e-03                           lima-ubuntu
+soc-Epinions1       P2   4   0.005   100  5     0.208   0.1462    3.42     763117     1.09e-03                           lima-ubuntu
+soc-Epinions1       P2   4   0.01    0    5     0.274   0.0478    3.19     679139     2.01e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   6   0.005   0    5     0.212   0.1126    3.89     817404     1.21e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   6   0.005   10   5     0.208   0.14      2.81     827246     1.15e-03                           lima-ubuntu
+soc-Epinions1       P2   6   0.005   100  5     0.21    0.1439    3.47     819716     1.38e-03                           lima-ubuntu
+soc-Epinions1       P2   6   0.01    0    5     0.282   0.0545    2.8      604805     2.30e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   8   0.005   0    5     0.212   0.1069    4.09     878960     1.49e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   8   0.005   10   5     0.178   0.1196    3.29     904966     1.50e-03                           lima-ubuntu
+soc-Epinions1       P2   8   0.005   100  5     0.212   0.1456    3.43     882718     1.37e-03                           lima-ubuntu
+soc-Epinions1       P2   8   0.01    0    5     0.277   0.0527    2.89     619006     1.39e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   10  0.005   0    5     0.21    0.1647    2.66     564993     1.19e-03  5/5                      lima-ubuntu
+soc-Epinions1       P2   10  0.005   10   5     0.184   0.1761    2.23     564534     1.31e-03                           lima-ubuntu
+soc-Epinions1       P2   10  0.005   100  5     0.204   0.1963    2.55     573779     1.21e-03                           lima-ubuntu
+soc-Epinions1       P2   10  0.01    0    5     0.282   0.1131    1.35     281654     1.83e-03  5/5                      lima-ubuntu
+soc-Epinions1       S1   1   0.005   0    5     0.216   0.4377    1.0      196656     7.99e-04  5/5                      lima-ubuntu
+soc-Epinions1       S1   1   0.005   10   5     0.204   0.3935    1.0      242768     6.89e-04                           lima-ubuntu
+soc-Epinions1       S1   1   0.005   100  5     0.216   0.4996    1.0      181927     7.99e-04                           lima-ubuntu
+soc-Epinions1       S1   1   0.01    0    5     0.282   0.1525    1.0      194993     1.40e-03  5/5                      lima-ubuntu

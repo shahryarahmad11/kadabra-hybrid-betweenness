@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <omp.h>
+#include <stdatomic.h>
 
 #define CACHE_LINE 64
 
@@ -39,29 +40,46 @@ static uint32_t **alloc_frames(int T, int32_t n) {
 }
 static void free_frames(uint32_t **f, int T) { for (int t = 0; t < T; t++) free(f[t]); free(f); }
 
-/* parallel absolute-error check; called by all threads of a parallel region.
- * *fail is a shared flag that the caller reset to 0 before the call. */
-static int abs_fail_parallel(const double *count, int32_t n, double tau, double om,
-                             const double *L, double lambda, int *fail) {
-    int local = 0;
-    #pragma omp for schedule(static) nowait
-    for (int32_t v = 0; v < n; v++) {
-        if (local) continue;
-        double bt = count[v] / tau;
-        if (kadabra_g(bt, L[v], om, tau) > lambda || kadabra_f(bt, L[v], om, tau) > lambda) local = 1;
+/* ============================ P2: private frames + asynchronous epochs ============================
+ * Design of van der Grinten, Angriman and Meyerhenke (Euro-Par 2019), first implemented for this
+ * project by F. Jahangir; merged here into the common code base.
+ *   - each thread owns TWO private frames (padded, cache-line aligned), one for the current epoch
+ *     and one for the previous one, plus a list of the vertices it touched (merge costs O(hits),
+ *     not O(n));
+ *   - thread 0 ends an epoch by advancing a shared epoch number; every other thread notices it
+ *     between two samples, publishes its finished frame (release store) and switches frames;
+ *   - thread 0 keeps sampling until all finished frames are published, then merges them and runs
+ *     the stopping rule on that consistent state. Nobody waits at a barrier.
+ *   - the output is exactly the merged state on which the rule succeeded; samples drawn after it
+ *     are discarded.                                                                               */
+typedef struct __attribute__((aligned(CACHE_LINE))) {
+    uint32_t *cnt;          /* per-vertex hits in this frame (n entries)  */
+    int32_t  *touched;      /* vertices with cnt > 0                      */
+    int64_t   ntouched;
+    int64_t   tau;          /* samples in this frame                      */
+} frame_t;
+typedef struct __attribute__((aligned(CACHE_LINE))) { _Atomic int64_t v; } padded_atomic_t;
+
+static void merge_frame_set(frame_t (*F)[2], int T, int par, double *count, int64_t *tau) {
+    for (int t = 0; t < T; t++) {
+        frame_t *f = &F[t][par];
+        for (int64_t i = 0; i < f->ntouched; i++) {
+            int32_t v = f->touched[i];
+            count[v] += (double)f->cnt[v];
+            f->cnt[v] = 0;
+        }
+        f->ntouched = 0;
+        *tau += f->tau; f->tau = 0;
     }
-    if (local) {
-        #pragma omp atomic write
-        *fail = 1;
+}
+static inline void frame_add(frame_t *f, const int32_t *path, int32_t len) {
+    for (int32_t j = 0; j < len; j++) {
+        int32_t v = path[j];
+        if (f->cnt[v]++ == 0) f->touched[f->ntouched++] = v;
     }
-    #pragma omp barrier
-    int f;
-    #pragma omp atomic read
-    f = *fail;
-    return f;
+    f->tau++;
 }
 
-/* ============================ P2: private frames + epochs ============================ */
 void kadabra_omp_p2(const graph_t *g, const kadabra_params_t *p, kadabra_result_t *r) {
     int32_t n = g->n;
     int T = nthreads_of(p);
@@ -69,12 +87,12 @@ void kadabra_omp_p2(const graph_t *g, const kadabra_params_t *p, kadabra_result_
     memset(r, 0, sizeof(*r));
     double *count = calloc((size_t)n, sizeof(double));
     double *L = malloc((size_t)n * sizeof(double));
-    uint32_t **frame = alloc_frames(T, n);
     sampler_t **S = malloc((size_t)T * sizeof(sampler_t *));
     for (int t = 0; t < T; t++) S[t] = sampler_new(g, p->seed, (uint64_t)t + 1);
 
     if (p->fixed_samples > 0) {
         /* deterministic mode: sample i is seeded from (seed, i) -> identical counts to S1 */
+        uint32_t **frame = alloc_frames(T, n);
         double t2 = omp_get_wtime();
         int64_t N = p->fixed_samples;
         #pragma omp parallel num_threads(T)
@@ -109,80 +127,98 @@ void kadabra_omp_p2(const graph_t *g, const kadabra_params_t *p, kadabra_result_
     double t1 = omp_get_wtime(); r->t_diam = t1 - t0;
     r->pilot = (int64_t)(p->pilot_frac * (double)r->omega);
     if (r->pilot < 1) r->pilot = 1;
-    int64_t Q = kadabra_check_every(p, r->omega);      /* samples per epoch */
+    int64_t pilot = r->pilot, omega = r->omega;
 
-    int64_t taken = 0, quota = r->pilot, tau = 0;
-    int stop = 0, fail_flag = 0;
-    double t2 = 0, t_check = 0;
+    /* parallel pilot with private integer counts (exact sums -> independent of T) */
+    #pragma omp parallel num_threads(T)
+    {
+        sampler_t *s = S[omp_get_thread_num()];
+        uint32_t *c = calloc((size_t)n, sizeof(uint32_t));
+        #pragma omp for schedule(dynamic, 64)
+        for (int64_t i = 0; i < pilot; i++) {
+            int32_t len = sampler_sample(s);
+            for (int32_t j = 0; j < len; j++) c[s->path[j]]++;
+        }
+        #pragma omp critical(p2_pilot)
+        for (int32_t v = 0; v < n; v++) count[v] += (double)c[v];
+        free(c);
+    }
+    for (int32_t v = 0; v < n; v++) count[v] /= (double)pilot;
+    kadabra_compute_delta(count, n, p->lambda, p->delta, L);
+    memset(count, 0, (size_t)n * sizeof(double));
+    double t2 = omp_get_wtime(); r->t_pilot = t2 - t1;
+
+    frame_t (*F)[2] = aligned_alloc(CACHE_LINE, ((size_t)T * sizeof(frame_t[2]) + CACHE_LINE - 1) / CACHE_LINE * CACHE_LINE);
+    memset(F, 0, (size_t)T * sizeof(frame_t[2]));
+    padded_atomic_t *published = aligned_alloc(CACHE_LINE, ((size_t)T * sizeof(padded_atomic_t) + CACHE_LINE - 1) / CACHE_LINE * CACHE_LINE);
+    for (int t = 0; t < T; t++) atomic_init(&published[t].v, 0);
+    _Atomic int64_t epoch = 0;
+    _Atomic int stop = 0;
+    int64_t tau = 0;
+    double t_check = 0.0;
+    int64_t quota = kadabra_check_every(p, omega) / T; if (quota < 1) quota = 1;
 
     #pragma omp parallel num_threads(T)
     {
         int t = omp_get_thread_num();
-        sampler_t *s = S[t]; uint32_t *fr = frame[t];
-        int phase = 0;          /* private: 0 = pilot, 1 = adaptive (all threads switch together) */
-        for (;;) {
-            /* ---- sampling: grab sample slots from the shared epoch counter ---- */
-            for (;;) {
-                int64_t my;
-                #pragma omp atomic capture
-                my = taken++;
-                if (my >= quota) break;
-                int32_t len = sampler_sample(s);
-                for (int32_t j = 0; j < len; j++) fr[s->path[j]]++;
-            }
-            #pragma omp barrier
-            /* ---- merge frames: each thread sums a slice of vertices ---- */
-            #pragma omp for schedule(static)
-            for (int32_t v = 0; v < n; v++) {
-                uint32_t sum = 0;
-                for (int k = 0; k < T; k++) { sum += frame[k][v]; frame[k][v] = 0; }
-                count[v] += (double)sum;
-            }
-            if (phase == 0) {
-                /* ---- end of pilot: per-vertex budgets, then fresh counts ---- */
-                #pragma omp single
-                {
-                    for (int32_t v = 0; v < n; v++) count[v] /= (double)r->pilot;
-                    kadabra_compute_delta(count, n, p->lambda, p->delta, L);
-                    memset(count, 0, (size_t)n * sizeof(double));
-                    t2 = omp_get_wtime(); r->t_pilot = t2 - t1;
-                    tau = 0; taken = 0;
-                    quota = Q < r->omega ? Q : r->omega;
+        sampler_t *s = S[t];
+        for (int par = 0; par < 2; par++) {               /* first touch by the owner */
+            size_t cb = ((size_t)n * sizeof(uint32_t) + CACHE_LINE - 1) / CACHE_LINE * CACHE_LINE;
+            size_t tb = ((size_t)n * sizeof(int32_t) + CACHE_LINE - 1) / CACHE_LINE * CACHE_LINE;
+            F[t][par].cnt = aligned_alloc(CACHE_LINE, cb); memset(F[t][par].cnt, 0, cb);
+            F[t][par].touched = aligned_alloc(CACHE_LINE, tb);
+            F[t][par].ntouched = 0; F[t][par].tau = 0;
+        }
+        #pragma omp barrier
+        int64_t my_e = 0, local = 0, done_e = -1;
+        int pending = 0;
+        while (!atomic_load_explicit(&stop, memory_order_acquire)) {
+            int32_t len = sampler_sample(s);
+            frame_add(&F[t][my_e & 1], s->path, len);
+            if (t != 0) {
+                int64_t e = atomic_load_explicit(&epoch, memory_order_acquire);
+                if (e != my_e) {                          /* publish finished frame, switch */
+                    atomic_store_explicit(&published[t].v, my_e + 1, memory_order_release);
+                    my_e = e;
                 }
-                phase = 1;
                 continue;
             }
-            /* ---- stopping rule ---- */
-            #pragma omp single
-            { tau += quota; fail_flag = 0; }
-            double c0 = omp_get_wtime();
-            int done;
-            if (tau >= r->omega) done = 1;
-            else if (p->topk > 0) {
-                #pragma omp single copyprivate(done)
-                done = kadabra_should_stop(count, n, tau, r->omega, L, p->lambda, p->topk);
-            } else {
-                done = !abs_fail_parallel(count, n, (double)tau, (double)r->omega, L, p->lambda, &fail_flag);
+            /* ---- thread 0: ends epochs, merges, checks ---- */
+            if (!pending && ++local >= quota) {
+                done_e = my_e; my_e = done_e + 1;
+                atomic_store_explicit(&published[0].v, done_e + 1, memory_order_relaxed);
+                atomic_store_explicit(&epoch, my_e, memory_order_release);
+                pending = 1; local = 0;
             }
-            #pragma omp single
-            {
-                t_check += omp_get_wtime() - c0;
-                stop = done;
-                if (done && tau < r->omega) r->stopped_early = 1;
-                taken = 0;
-                int64_t left = r->omega - tau;
-                quota = Q < left ? Q : left;
+            if (pending) {
+                int ready = 1;
+                for (int u = 1; u < T && ready; u++)
+                    if (atomic_load_explicit(&published[u].v, memory_order_acquire) < done_e + 1) ready = 0;
+                if (ready) {
+                    double c0 = omp_get_wtime();
+                    merge_frame_set(F, T, (int)(done_e & 1), count, &tau);
+                    pending = 0;
+                    int st = kadabra_should_stop(count, n, tau, omega, L, p->lambda, p->topk);
+                    if (st) {
+                        if (tau < omega) r->stopped_early = 1;
+                        atomic_store_explicit(&stop, 1, memory_order_release);
+                    }
+                    t_check += omp_get_wtime() - c0;
+                }
             }
-            if (stop) break;
         }
+        atomic_store_explicit(&published[t].v, INT64_MAX, memory_order_release);
     }
     double t3 = omp_get_wtime();
     r->tau = tau; r->t_check = t_check; r->t_sample = (t3 - t2) - t_check; r->t_total = t3 - t0;
     for (int t = 0; t < T; t++) r->edges_visited += S[t]->edges_visited;
     for (int32_t v = 0; v < n; v++) count[v] /= (double)tau;
     r->bc = count;
-    for (int t = 0; t < T; t++) sampler_free(S[t]);
-    free(S); free_frames(frame, T); free(L);
+    for (int t = 0; t < T; t++) {
+        for (int par = 0; par < 2; par++) { free(F[t][par].cnt); free(F[t][par].touched); }
+        sampler_free(S[t]);
+    }
+    free(F); free(published); free(S); free(L);
 }
 
 /* ============================ P1: one shared array + lock ============================ */

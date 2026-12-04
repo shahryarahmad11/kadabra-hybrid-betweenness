@@ -1,0 +1,39 @@
+Exact Brandes
+
+graph               ver  T   lambda  k    runs  tau/om  t_total   speedup  samples/s  max_err   within  B/check  t_comm  config
+com-amazon          H1   10  0.005   0    5     0.395   2.4877             30025      1.22e-03  5/5     2678912  0.19    lima-ubuntu ibarrier equal ep=359
+com-amazon          H1   10  0.005   0    5     0.396   10.1168            7841       9.06e-04  5/5     2678912  7.906   lima-ubuntu+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H1   10  0.005   0    5     0.404   10.5101            6926       1.37e-03  5/5     2678912  9.481   lima-ubuntu+Surface ibarrier equal ep=359
+com-amazon          H1   10  0.005   0    5     0.396   13.3592            5452       9.97e-04  5/5     2678912  11.003  lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H2   10  0.005   0    5     0.392   2.4493             30014      1.38e-03  5/5     21784    0.344   lima-ubuntu ibarrier equal ep=359
+com-amazon          H2   10  0.005   0    5     0.403   3.4269             21730      1.13e-03  5/5     21784    1.782   lima-ubuntu+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H2   10  0.005   0    5     0.387   2.7316             26136      1.42e-03  5/5     21784    1.744   lima-ubuntu+Surface ibarrier equal ep=359
+com-amazon          H2   10  0.005   0    5     0.409   3.9291             19317      1.34e-03  5/5     21784    1.99    lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=359
+com-amazon          H3   10  0.005   0    5     0.395   2.3041             31874      1.14e-03  5/5     21784    0.232   lima-ubuntu ibarrier rate ep=359
+com-amazon          H3   10  0.005   0    5     0.38    5.1004             14209      1.29e-03  5/5     21784    2.316   lima-ubuntu+Hp-Elitebook ibarrier rate ep=359
+com-amazon          H3   10  0.005   0    5     0.386   2.8095             25315      1.33e-03  5/5     21784    1.55    lima-ubuntu+Surface ibarrier rate ep=359
+com-amazon          H3   10  0.005   0    5     0.399   4.3556             16958      1.22e-03  5/5     21784    2.175   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=359
+facebook_combined   H1   10  0.005   0    5     1.0     0.4368             323568     3.24e-03  5/5     32320    0.067   lima-ubuntu ibarrier equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.014   0.5507             256751     3.44e-03  5/5     32320    0.472   lima-ubuntu+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.03    0.4189             346158     3.22e-03  5/5     32320    0.362   lima-ubuntu+Surface ibarrier equal ep=279
+facebook_combined   H1   10  0.005   0    5     1.08    0.5797             270828     3.55e-03  5/5     32320    0.508   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H2   10  0.005   0    5     1.0     0.4043             349577     3.26e-03  5/5     6736     0.071   lima-ubuntu ibarrier equal ep=279
+facebook_combined   H2   10  0.005   0    5     1.057   0.5178             304108     2.90e-03  5/5     6736     0.456   lima-ubuntu+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H2   10  0.005   0    5     1.07    0.4928             301777     3.47e-03  5/5     6736     0.422   lima-ubuntu+Surface ibarrier equal ep=279
+facebook_combined   H2   10  0.005   0    5     1.011   0.4312             331291     2.84e-03  5/5     6736     0.378   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=279
+facebook_combined   H3   10  0.005   0    5     1.0     0.3975             355510     3.37e-03  5/5     6736     0.044   lima-ubuntu ibarrier rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.016   0.4085             351097     3.36e-03  5/5     6736     0.352   lima-ubuntu+Hp-Elitebook ibarrier rate ep=279
+facebook_combined   H3   10  0.005   0    5     1.045   0.485              300514     3.47e-03  5/5     6736     0.444   lima-ubuntu+Surface ibarrier rate ep=279
+facebook_combined   H3   10  0.005   0    4     1.029   0.4737             314361     3.08e-03  4/4     6736     0.404   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=279
+soc-Epinions1       H1   10  0.005   0    5     0.211   0.1071             826225     1.15e-03  5/5     607040   0.023   lima-ubuntu ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     0.296   0.9388             125907     1.24e-03  5/5     607040   0.671   lima-ubuntu+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     0.257   0.3183             340433     6.65e-04  5/5     607040   0.17    lima-ubuntu+Surface ibarrier equal ep=799
+soc-Epinions1       H1   10  0.005   0    5     0.682   0.8557             323289     5.77e-04  5/5     607040   0.389   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H2   10  0.005   0    5     0.211   0.0939             998586     9.41e-04  5/5     11424    0.007   lima-ubuntu ibarrier equal ep=799
+soc-Epinions1       H2   10  0.005   0    5     0.338   0.3434             466887     7.54e-04  5/5     11424    0.081   lima-ubuntu+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H2   10  0.005   0    5     0.266   0.3147             429670     8.68e-04  5/5     11424    0.081   lima-ubuntu+Surface ibarrier equal ep=799
+soc-Epinions1       H2   10  0.005   0    5     0.449   0.5812             334858     7.33e-04  5/5     11424    0.164   lima-ubuntu+Surface+Hp-Elitebook ibarrier equal ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.207   0.0888             1003107    1.21e-03  5/5     11424    0.005   lima-ubuntu ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.27    0.3856             290471     8.48e-04  5/5     11424    0.075   lima-ubuntu+Hp-Elitebook ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.3     0.2745             442224     1.17e-03  5/5     11424    0.071   lima-ubuntu+Surface ibarrier rate ep=799
+soc-Epinions1       H3   10  0.005   0    5     0.524   0.5409             396220     7.15e-04  5/5     11424    0.181   lima-ubuntu+Surface+Hp-Elitebook ibarrier rate ep=799

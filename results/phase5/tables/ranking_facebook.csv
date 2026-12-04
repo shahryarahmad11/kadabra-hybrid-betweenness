@@ -1,0 +1,9 @@
+cfg,median,count
+"H3, iallreduce, rate, ep=279 [phase4]",0.3421,5
+"P1, 10T [phase3]",0.3628,5
+"P2, 10T [phase3]",0.3809,5
+"H1, ibarrier, equal, ep=16000 [phase4]",0.3967,5
+"P1, 8T [phase3]",0.418,5
+"P2, 8T [phase3]",0.4252,5
+"H1, iallreduce, equal, ep=279 [phase4]",0.4325,5
+"H2, ibarrier, equal, ep=279 [phase4]",0.4357,5

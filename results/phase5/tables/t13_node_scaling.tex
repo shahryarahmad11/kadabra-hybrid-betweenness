@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Scaling across machines with every node using all its cores (\texttt{--bind-to none}): median time in seconds, Ibarrier+Reduce, default epoch, $\lambda=0.005$, 5 seeds (one run of H3 on Facebook with all three machines was lost to a Wi-Fi drop, so that cell is a median of 4).}
+\label{tab:nodes}
+\begin{tabular}{llrrrr}
+\toprule
+Graph & version & Mac & Mac+Surface & Mac+HP & all 3 \\
+\midrule
+Facebook & H1 & 0.437 & 0.419 & 0.551 & 0.580 \\
+Facebook & H2 & 0.404 & 0.493 & 0.518 & 0.431 \\
+Facebook & H3 & 0.398 & 0.485 & 0.408 & 0.474 \\
+Epinions & H1 & 0.107 & 0.318 & 0.939 & 0.856 \\
+Epinions & H2 & 0.094 & 0.315 & 0.343 & 0.581 \\
+Epinions & H3 & 0.089 & 0.275 & 0.386 & 0.541 \\
+Amazon & H1 & 2.49 & 10.5 & 10.1 & 13.4 \\
+Amazon & H2 & 2.45 & 2.73 & 3.43 & 3.93 \\
+Amazon & H3 & 2.30 & 2.81 & 5.10 & 4.36 \\
+\bottomrule
+\end{tabular}
+\end{table}

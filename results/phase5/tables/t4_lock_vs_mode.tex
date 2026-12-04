@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{P1 (shared array under one lock) against P2 (private frames, asynchronous epochs) at 10 threads, by stopping mode; medians of 5 (absolute) or 5 (top-$k$) runs.}
+\label{tab:lock}
+\begin{tabular}{llrrr}
+\toprule
+Graph & mode & P1 (s) & P2 (s) & P1/P2 \\
+\midrule
+Facebook & absolute $\lambda$=0.005 & 0.363 & 0.381 & 0.95 \\
+Facebook & top-10 & 0.388 & 0.369 & 1.05 \\
+Facebook & top-100 & 0.374 & 0.372 & 1.00 \\
+Epinions & absolute $\lambda$=0.005 & 0.069 & 0.074 & 0.93 \\
+Epinions & top-10 & 0.094 & 0.061 & 1.53 \\
+Epinions & top-100 & 0.112 & 0.071 & 1.57 \\
+Amazon & absolute $\lambda$=0.005 & 2.01 & 1.99 & 1.01 \\
+Amazon & top-10 & 1.98 & 1.92 & 1.03 \\
+Amazon & top-100 & 2.29 & 2.03 & 1.13 \\
+\bottomrule
+\end{tabular}
+\end{table}

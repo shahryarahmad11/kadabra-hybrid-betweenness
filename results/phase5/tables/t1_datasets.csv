@@ -1,0 +1,4 @@
+Graph,Type,$n$,arcs,VD bound,$\omega$ ($\lambda$=0.005)
+ego-Facebook,undirected,"4,039","176,468",11,"139,915"
+soc-Epinions1,directed,"75,879","508,837",75877,"399,915"
+com-Amazon,undirected,"334,863","1,851,744",57,"179,915"

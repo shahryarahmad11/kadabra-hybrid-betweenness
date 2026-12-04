@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Realised share of samples drawn by each machine with equal per-epoch quotas (H2) and quotas proportional to the pilot sampling rate (H3). Nodes sample continuously, so the realised split follows machine speed in both cases; the quota changes how often each node reports.}
+\label{tab:split}
+\begin{tabular}{llrrrr}
+\toprule
+Graph & version & Mac (10T) & Surface (4T) & EliteBook (4T) & time (s) \\
+\midrule
+Facebook & H2 & 80\% & 12\% & 8\% & 0.436 \\
+Facebook & H3 & 80\% & 11\% & 8\% & 0.504 \\
+Epinions & H2 & 89\% & 2\% & 10\% & 0.691 \\
+Epinions & H3 & 89\% & 2\% & 9\% & 0.935 \\
+Amazon & H2 & 89\% & 7\% & 4\% & 4.50 \\
+Amazon & H3 & 90\% & 6\% & 4\% & 5.10 \\
+\bottomrule
+\end{tabular}
+\end{table}

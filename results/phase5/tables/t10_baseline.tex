@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Per-core and per-node comparison with the results reported by Borassi and Natale ($\lambda=0.005$, $\delta=0.1$). Paper: 48-core Xeon E7-8857 v2 at 3.0\,GHz; ours: one M2 Pro core (S1) and the full Mac node (P2, 10 threads).}
+\label{tab:baseline}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Graph & paper samples & paper time (s) & paper edges/sample & paper samples/s/core$^*$ & ours samples & ours edges/sample & ours samples/s/core & ours samples/s/node (10T) \\
+\midrule
+Facebook & n/a & n/a & n/a & n/a & 141,314 & 6,240 & 51,631 & 371,475 \\
+Epinions & 58,223 & 0.671 & 671.9 & 86,770 & 90,291 & 636 & 210,889 & 1,230,538 \\
+Amazon & 40,711 & 0.340 & 21.9 & 119,738 & 74,317 & 15,491 & 8,779 & 36,351 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize $^*$ The paper does not state the thread count; per-core figures assume its reported time is single-threaded. ego-Facebook is not evaluated in the paper and was added at the instructor's suggestion. The paper's com-amazon.all visits 21.9 edges per sample against ~15{,}500 on the SNAP com-Amazon graph used here, so that row is not directly comparable.}
+\end{table}

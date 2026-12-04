@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Hybrid MPI+OpenMP on three machines (Mac 10 + Surface 4 + EliteBook 4 threads, phone hotspot), protocol Ibarrier+Reduce, default epoch, $\lambda=0.005$; medians of 10 runs (5 for H2).}
+\label{tab:mpi}
+\begin{tabular}{llrrrrr}
+\toprule
+Graph & version & time (s) & bytes/check & comm (s) & speedup vs S1 & vs H1 \\
+\midrule
+Facebook & H1 & 0.513 & 32,320 & 0.444 & 5.31 & 1.00 \\
+Facebook & H2 & 0.436 & 6,736 & 0.356 & 6.25 & 1.18 \\
+Facebook & H3 & 0.504 & 6,736 & 0.412 & 5.40 & 1.02 \\
+Epinions & H1 & 1.05 & 607,040 & 0.463 & 0.40 & 1.00 \\
+Epinions & H2 & 0.691 & 11,424 & 0.206 & 0.61 & 1.52 \\
+Epinions & H3 & 0.935 & 11,424 & 0.308 & 0.45 & 1.13 \\
+Amazon & H1 & 20.5 & 2,678,912 & 17.4 & 0.44 & 1.00 \\
+Amazon & H2 & 4.50 & 21,784 & 1.97 & 1.99 & 4.57 \\
+Amazon & H3 & 5.10 & 21,784 & 2.27 & 1.75 & 4.03 \\
+\bottomrule
+\end{tabular}
+\end{table}

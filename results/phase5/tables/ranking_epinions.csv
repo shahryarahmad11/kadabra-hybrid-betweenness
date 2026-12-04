@@ -1,0 +1,9 @@
+cfg,median,count
+"P1, 10T [phase3]",0.0691,5
+"P2, 10T [phase3]",0.0744,5
+"P2, 8T [phase3]",0.0777,5
+"P1, 8T [phase3]",0.0788,5
+"P1, 6T [phase3]",0.0815,5
+"P2, 6T [phase3]",0.0907,5
+"P2, 10T [phase4]",0.1018,5
+"P2, 4T [phase3]",0.1061,5

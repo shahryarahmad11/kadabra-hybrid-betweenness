@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Fastest configuration per graph (absolute mode, $\lambda=0.005$, median of $\geq 3$ runs) and its speedup over the sequential reference S1, the paper's lock design P1, and the IPDPS-style distributed baseline H1.}
+\label{tab:best}
+\begin{tabular}{llrrrr}
+\toprule
+Graph & best configuration & time (s) & vs S1 & vs P1 (10T) & vs H1 (3 nodes) \\
+\midrule
+Facebook & H3, iallreduce, rate, ep=279 & 0.342 & 8.00$\times$ & 1.06$\times$ & 1.50$\times$ \\
+Epinions & P1, 10T & 0.069 & 5.91$\times$ & 1.00$\times$ & 15.23$\times$ \\
+Amazon & P2, 10T & 1.99 & 4.17$\times$ & 1.01$\times$ & 10.32$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Single-core sampling rate and exact Brandes time of each machine on ego-Facebook ($\lambda=0.005$, medians of 5 runs).}
+\label{tab:machines}
+\begin{tabular}{lrrrr}
+\toprule
+Machine & S1 samples/s (1 core) & rel.\ to Mac & Brandes 1T (s) & Brandes all cores (s) \\
+\midrule
+MacBook M2 Pro (Lima VM) & 67,356 & 1.00 & 1.55 & 0.203 \\
+Surface Laptop 3 (WSL) & 34,885 & 0.52 & 1.69 & 0.409 \\
+HP EliteBook 840 G3 (WSL) & 23,180 & 0.34 & 2.93 & 1.46 \\
+\bottomrule
+\end{tabular}
+\end{table}

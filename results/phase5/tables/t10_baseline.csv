@@ -1,0 +1,4 @@
+Graph,paper samples,paper time (s),paper edges/sample,paper samples/s/core$^*$,ours samples,ours edges/sample,ours samples/s/core,ours samples/s/node (10T)
+Facebook,n/a,n/a,n/a,n/a,"141,314","6,240","51,631","371,475"
+Epinions,"58,223",0.671,671.9,"86,770","90,291",636,"210,889","1,230,538"
+Amazon,"40,711",0.340,21.9,"119,738","74,317","15,491","8,779","36,351"

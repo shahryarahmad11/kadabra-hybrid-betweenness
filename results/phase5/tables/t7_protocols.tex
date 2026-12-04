@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Collective protocol for the stopping check (C4), three machines, $\lambda=0.005$; median time in seconds.}
+\label{tab:protocols}
+\begin{tabular}{llrrr}
+\toprule
+Graph & version & allreduce & iallreduce & ibarrier \\
+\midrule
+Amazon & H1 & 487 & 7.40 & 20.5 \\
+Amazon & H3 & 14.9 & 4.48 & 5.10 \\
+Epinions & H1 & 80.4 & 1.97 & 1.05 \\
+Epinions & H3 & 4.95 & 0.818 & 0.935 \\
+Facebook & H1 & 38.5 & 0.432 & 0.513 \\
+Facebook & H3 & 30.6 & 0.342 & 0.504 \\
+\bottomrule
+\end{tabular}
+\end{table}

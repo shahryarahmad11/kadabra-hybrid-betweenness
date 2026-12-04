@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Effect of the check frequency (samples per epoch), three machines, Ibarrier+Reduce; $\tau/\omega$ shows the cost of checking less often (overshoot).}
+\label{tab:freq}
+\begin{tabular}{llrrr}
+\toprule
+Graph & version & samples/epoch & time (s) & tau/omega \\
+\midrule
+Facebook & H1 & 279 & 0.513 & 1.03 \\
+Facebook & H1 & 1000 & 0.586 & 1.13 \\
+Facebook & H1 & 4000 & 0.457 & 1.08 \\
+Facebook & H1 & 16000 & 0.397 & 1.25 \\
+Facebook & H3 & 279 & 0.504 & 1.10 \\
+Facebook & H3 & 1000 & 0.473 & 1.04 \\
+Facebook & H3 & 4000 & 0.446 & 1.05 \\
+Facebook & H3 & 16000 & 0.522 & 1.24 \\
+Epinions & H1 & 799 & 1.05 & 0.83 \\
+Epinions & H1 & 1000 & 1.19 & 1.10 \\
+Epinions & H1 & 4000 & 1.09 & 0.76 \\
+Epinions & H1 & 16000 & 1.06 & 0.81 \\
+Epinions & H3 & 799 & 0.935 & 1.07 \\
+Epinions & H3 & 1000 & 0.811 & 0.73 \\
+Epinions & H3 & 4000 & 0.740 & 1.02 \\
+Epinions & H3 & 16000 & 0.754 & 1.02 \\
+Amazon & H1 & 359 & 20.5 & 0.41 \\
+Amazon & H1 & 1000 & 10.9 & 0.42 \\
+Amazon & H1 & 4000 & 7.67 & 0.59 \\
+Amazon & H1 & 16000 & 7.44 & 0.90 \\
+Amazon & H3 & 359 & 5.10 & 0.39 \\
+Amazon & H3 & 1000 & 4.99 & 0.41 \\
+Amazon & H3 & 4000 & 5.00 & 0.41 \\
+Amazon & H3 & 16000 & 4.67 & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}

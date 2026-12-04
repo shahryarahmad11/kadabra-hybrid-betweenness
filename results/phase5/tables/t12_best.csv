@@ -1,0 +1,4 @@
+Graph,best configuration,time (s),vs S1,vs P1 (10T),vs H1 (3 nodes)
+Facebook,"H3, iallreduce, rate, ep=279",0.342,8.00$\times$,1.06$\times$,1.50$\times$
+Epinions,"P1, 10T",0.069,5.91$\times$,1.00$\times$,15.23$\times$
+Amazon,"P2, 10T",1.99,4.17$\times$,1.01$\times$,10.32$\times$

@@ -1,0 +1,522 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[compact]{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\graphicspath{{figures/}{../results/phase5/figures/}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{6}\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.85}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\newcommand{\bc}{\mathrm{bc}}
+\newcommand{\tbc}{\tilde{b}}
+
+\title{\Large\bfseries Hybrid MPI\,+\,OpenMP Adaptive Sampling for Betweenness Centrality:\\
+Reproducing and Extending KADABRA on a Heterogeneous Laptop Cluster}
+\author{Shahryar Ahmad (22i-0939) \quad Abdur Rehman Ahmed (22i-0988) \quad Furqan Jahangir (21i-1372)\\[2pt]
+\small PDC-Group44, Section B --- CS3006 Parallel and Distributed Computing, FAST-NUCES Islamabad, Fall 2026\\[1pt]
+\small Base paper: M.~Borassi and E.~Natale, \emph{KADABRA is an ADaptive Algorithm for Betweenness via Random
+Approximation}, ESA 2016~\cite{kadabra}\\[1pt]
+\footnotesize Code and data~\cite{repo}: \url{https://github.com/shahryarahmad11/kadabra-hybrid-betweenness}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Exact betweenness centrality needs $O(nm)$ time, which is impractical beyond a few hundred thousand
+vertices. KADABRA approximates every score within an absolute error $\lambda$ with probability $1-\delta$ by
+sampling shortest paths with a balanced bidirectional BFS and stopping adaptively. We re-implement KADABRA
+from scratch in C (absolute-error and top-$k$ modes, directed and undirected graphs), validate it against exact
+Brandes, and parallelise it at two levels: a lock-free OpenMP design with private frames and asynchronous epochs
+(P2), and a hybrid MPI\,+\,OpenMP design for a heterogeneous ARM/x86 cluster with a communication-reduced stopping
+check (C2), speed-proportional work quotas (C3) and a choice of collective protocol (C4). On three SNAP graphs,
+all 1{,}424 absolute-error runs stay within $\lambda$ of the exact scores. On com-Amazon one 10-core node computes
+the approximation in 1.99\,s against 7{,}231\,s for serial Brandes. The reduced check sends 123$\times$ fewer
+bytes per check and makes the distributed run 3.4--4.6$\times$ faster than an IPDPS-style baseline, but over
+Wi-Fi the two extra laptops still do not beat the strongest machine alone. We report this as the best
+configuration and explain why.
+\end{abstract}
+
+%=====================================================================
+\section{Problem and Paper Summary}
+For a graph $G=(V,E)$ with $n$ vertices and $m$ edges, the (normalised) betweenness of $v$ is
+\[
+\bc(v)=\frac{1}{n(n-1)}\sum_{s\ne v\ne t}\frac{\sigma_{st}(v)}{\sigma_{st}},
+\]
+where $\sigma_{st}$ counts shortest $s$--$t$ paths and $\sigma_{st}(v)$ those through $v$. Brandes'
+algorithm~\cite{brandes} computes all scores in $O(nm)$ time on unweighted graphs: one BFS and one dependency
+accumulation per source. This is too slow for large graphs, which motivates sampling.
+
+\textbf{Contribution of the paper.} KADABRA~\cite{kadabra,kadabraJEA} samples a pair $(s,t)$ uniformly, picks one
+shortest $s$--$t$ path uniformly at random and adds $1$ to every inner vertex; after $\tau$ samples
+$\tbc(v)=c(v)/\tau$ is unbiased. Three ideas make it faster than earlier samplers such as RK~\cite{rk}:
+\begin{enumerate}
+\item \textbf{Balanced bidirectional BFS.} BFS grows from $s$ and $t$ at the same time, always expanding the side
+with the smaller frontier degree sum, and stops when the frontiers meet. On real-world graphs this touches
+$O(m^{1/2+o(1)})$ edges per sample instead of $O(m)$.
+\item \textbf{Adaptive stopping.} An upper bound $\omega$ on the number of samples follows from the vertex
+diameter $\mathrm{VD}$: $\omega=\frac{c}{\lambda^2}\bigl(\lfloor\log_2(\mathrm{VD}-2)\rfloor+1+\ln\frac{2}{\delta}\bigr)$
+with $c=0.5$. After a short pilot the failure probability is split per vertex into $\delta_L(v),\delta_U(v)$, and
+sampling stops as soon as every vertex satisfies $f(\tbc(v),\delta_L(v),\omega,\tau)\le\lambda$ and
+$g(\tbc(v),\delta_U(v),\omega,\tau)\le\lambda$, which is usually well before $\omega$.
+\item \textbf{Top-$k$ mode.} Sampling stops when the $k$ highest-ranked vertices are either separated by their
+confidence intervals or all estimated within $\lambda$.
+\end{enumerate}
+The authors' C++ code~\cite{kadabraCode} parallelises sampling with OpenMP and adds each sample to one shared array
+inside a critical section; it has no distributed version.
+
+%=====================================================================
+\section{Core Technique and Project Scope}
+\textbf{Implemented (all in C11, from scratch).}
+S0 exact Brandes with OpenMP over sources (ground truth);
+S1 sequential KADABRA with the balanced bidirectional sampler, the diameter bound, the pilot, the $\delta$
+allocation by bisection and the $f/g$ stopping rule, in both absolute and top-$k$ mode, on directed and
+undirected graphs;
+P1 OpenMP with a shared array under a lock (the authors' design, our baseline on one node);
+P2 OpenMP with private frames and asynchronous epochs (optimisation C1, after~\cite{grintenEuroPar});
+H1 hybrid MPI\,+\,OpenMP in the style of the IPDPS 2020 design~\cite{grintenIPDPS} (distributed baseline);
+H2 = H1 + C2 (reduced stopping check); H3 = H2 + C3 (speed-proportional quotas); and C4, three collective
+protocols for the check. A deterministic mode (\texttt{-N}) fixes the sample count and seeds sample $i$ with
+$(\text{seed},i)$, so S1, P1, P2 and H1--H3 must produce byte-identical scores.
+
+\textbf{Deliberately excluded.} Re-deriving the probability bounds (we use the paper's $f$, $g$ and $\omega$);
+the exact diameter computation of the paper (we use a cheap upper bound, see \S\ref{sec:design});
+weighted graphs; GPU sampling; and fault tolerance. Following the instructor's guidance, we did not run the
+authors' binary: the single-core baseline numbers are taken from the paper's tables and scaled to our hardware
+(\S\ref{sec:baseline}).
+
+%=====================================================================
+\section{Baseline and Parallel Design}\label{sec:design}
+\textbf{Data structures.} Graphs are read from SNAP edge lists, relabelled to $0..n-1$, deduplicated and stored as
+CSR arrays (\texttt{out\_off}, \texttt{out\_adj}); a directed graph also stores the reverse CSR (\texttt{in\_off},
+\texttt{in\_adj}) so the backward BFS from $t$ follows incoming arcs. Each sampler owns its BFS state (distances,
+path counts $\sigma$, two frontiers and a reset list) and an xoshiro256** generator, so samples never share
+mutable memory.
+
+\textbf{Sequential algorithm (S1).} Algorithm~\ref{alg:s1} summarises the flow shared by all versions.
+For the vertex-diameter bound we run one BFS per connected component from its highest-degree vertex and use
+$2\,\mathrm{ecc}+1$ on undirected graphs (every shortest path has at most $2\,\mathrm{ecc}$ edges) and, on directed graphs, the size of the largest weakly connected component. The directed
+bound is conservative: on soc-Epinions1 it gives $\omega=399{,}915$, which raises $\omega$, so we take $1.55\times$ more samples than the paper (Table~\ref{tab:baseline}) but never
+weaken the guarantee.
+
+\begin{algorithm}[t]
+\caption{KADABRA (S1); the parallel versions change line 6--8}\label{alg:s1}
+\small
+\begin{algorithmic}[1]
+\Require $G$, $\lambda$, $\delta$, (optional) $k$
+\State $\mathrm{VD}\gets$ diameter upper bound; $\omega\gets$ bound from $\mathrm{VD},\lambda,\delta$
+\State run $\omega/100$ pilot samples; estimate $\tbc_0(v)$
+\State $\delta_L(v),\delta_U(v)\gets$ bisection so that $\sum_v(\delta_L+\delta_U)\le\delta/2$
+\State reset counts $c(v)\gets 0$, $\tau\gets 0$
+\While{$\tau<\omega$}
+  \State $(s,t)\gets$ random pair; $P\gets$ balanced bidirectional BFS
+  \State $c(v)\mathrel{+}=1$ for each inner vertex $v$ of $P$; $\tau\gets\tau+1$
+  \If{$\tau \bmod e = 0$ \textbf{and} \Call{Stop}{$c,\tau$}} \textbf{break} \EndIf
+\EndWhile
+\State \Return $\tbc(v)=c(v)/\tau$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{P1 (baseline on one node).} $T$ threads sample independently; each finished path is added to the shared
+$c[\,]$ inside \texttt{omp critical}, and the thread holding the lock also runs the stopping check every $e$
+samples. This is the structure of the authors' code.
+
+\textbf{P2 (C1: lock-free, asynchronous epochs, Alg.~\ref{alg:p2}).} Each thread owns two private frames, padded to 64-byte cache
+lines, each with a count array and a \emph{touched} list, so a merge costs $O(\text{hits})$ rather than $O(n)$.
+Thread~0 closes an epoch by advancing an atomic epoch number; every other thread notices it between two samples,
+publishes its finished frame with a release store and switches to its second frame. Thread~0 keeps sampling until
+all frames of the epoch are published, then merges them and evaluates the stopping rule on that consistent state.
+No thread ever waits at a barrier. Our first P2 used a barrier per epoch and was slower than P1 beyond 6 threads
+(Fig.~\ref{fig:omp}); the asynchronous design, implemented by F.~Jahangir after~\cite{grintenEuroPar}, replaced it.
+
+\begin{algorithm}[t]
+\caption{P2, view of thread $i$ (thread 0 also checks)}\label{alg:p2}
+\small
+\begin{algorithmic}[1]
+\State $F\gets F_i[0]$; $p\gets 0$ \Comment{private frame, epoch parity}
+\While{not \textit{stop}}
+  \State draw one sample into $F$ (counts + touched list)
+  \If{$i\neq0$ \textbf{and} \textit{epoch} changed}
+    \State $\textit{published}[i]\gets$ epoch (release); $p\gets1-p$; $F\gets F_i[p]$
+  \EndIf
+  \If{$i=0$ \textbf{and} $\tau_{\text{local}}\ge e$}
+    \State advance \textit{epoch}; sample until all frames published
+    \State merge finished frames into $c$ (touched lists)
+    \State \textit{stop}$\gets$\Call{Stop}{$c,\tau$}
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{H2 stopping check (rank 0 decides)}\label{alg:h2}
+\small
+\begin{algorithmic}[1]
+\State each node: $x\gets(c_{\text{local}}[R],\,\tau_{\text{local}})$ for tracked set $R$, $|R|\approx2\sqrt m$
+\State each node: $u\gets\max_{v\notin R}c_{\text{local}}(v)$
+\State reduce $x$ (sum) and $u$ (sum) to rank 0 \Comment{$O(\sqrt m)$ bytes}
+\State rank 0: \Call{Stop}{} on $R$; test $f,g\le\lambda$ at $(\sum u)/\tau$ with the smallest untracked $\delta_v$
+\If{tracked set passes but outside bound is not tight}
+  \State full reduction of $c$ (as H1) and exact \Call{Stop}{}
+\EndIf
+\State broadcast decision
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{H1 (distributed baseline).} One MPI process per machine with all its cores as OpenMP threads
+(\texttt{MPI\_THREAD\_FUNNELED}); rank~0 loads the graph and broadcasts the CSR arrays. Every node draws an equal
+quota of samples per epoch, then the full $n$-entry count vector is reduced to rank~0, which evaluates the rule
+and broadcasts the decision. Only rank~0 decides, so the ARM and x86 nodes can never disagree because of
+floating-point differences.
+
+\textbf{H2 (C2: reduced check, Alg.~\ref{alg:h2}).} After the pilot we \emph{track} the $\approx2\sqrt{m}$ vertices with the
+largest pilot estimates. A check reduces only their counts, $\tau$, and the largest untracked count of each node.
+Because $f$ and $g$ grow with the estimate and with $\ln(1/\delta_v)$, the sum of the per-node maxima, combined
+with the smallest $\delta$ among untracked vertices, upper-bounds the error of every untracked vertex.
+If that bound is not yet within $\lambda$, a full check (as in H1) is done, so the guarantee is never weakened.
+On com-Amazon this cuts the message from 2.68\,MB to 21.8\,KB.
+
+\textbf{H3 (C3: speed-aware quotas).} Each node's pilot sampling rate is gathered, and the per-epoch quotas are
+set proportional to these rates.
+
+\textbf{C4 (protocols).} \emph{Allreduce}: blocking reduction at the end of every epoch.
+\emph{Iallreduce}: post a non-blocking reduction and keep sampling the next epoch while it completes.
+\emph{Ibarrier+Reduce} (IPDPS): post \texttt{MPI\_Ibarrier} when the local quota is done, keep sampling until all
+nodes have arrived, then reduce to rank~0.
+
+%=====================================================================
+\section{Correctness Validation}\label{sec:correct}
+\textbf{Hand-checked graphs.} \texttt{make test} runs S0 and KADABRA on five small graphs whose scores we computed
+by hand (Table~\ref{tab:tests}). S0 must match to $10^{-6}$; KADABRA with $\lambda=0.01$ must stay within
+$\lambda$; and in deterministic mode S1, P1 and P2 (1--$T$ threads) and H3 on two MPI processes must write
+byte-identical score files. All tests pass.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Test graphs and expected normalised betweenness.}\label{tab:tests}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llp{4.2cm}}\toprule
+Graph & Type & Expected scores (non-zero)\\\midrule
+path5 (0--1--2--3--4) & undir. & $v_1{=}0.3$, $v_2{=}0.4$, $v_3{=}0.3$\\
+star5 (centre 0) & undir. & $v_0{=}0.6$\\
+square (4-cycle) & undir. & each vertex $0.0833$\\
+bridge (two triangles + bridge) & undir. & $v_2{=}v_3{=}0.4$\\
+dpath4 ($0\!\to\!1\!\to\!2\!\to\!3$) & dir. & $v_1{=}v_2{=}0.1667$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Accuracy on real graphs.} Every adaptive run on the three datasets (all versions, machines, thread counts
+and configurations) was compared with exact Brandes (Table~\ref{tab:acc}, Fig.~\ref{fig:acc}). All 1{,}424 absolute-error runs are
+within $\lambda$; the worst error is $0.84\lambda$ on ego-Facebook, whose hub vertex has $\bc\approx0.48$ and
+therefore the widest confidence interval. Top-100 sets overlap the exact top-100 by 94.6--97.5\%; the misses are
+vertices whose scores differ by less than $\lambda$, which the top-$k$ rule allows. In deterministic mode,
+H3 on three machines reproduced S1 byte for byte on all three graphs (50{,}000 samples).
+
+\begin{table}[t]\centering\footnotesize
+\caption{Accuracy of all adaptive runs against exact Brandes.}\label{tab:acc}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Graph & abs.\ runs & within $\lambda$ & max err/$\lambda$ & top-10 & top-100\\\midrule
+Facebook & 494 & 494 & 0.84 & 99.7\% & 97.5\%\\
+Epinions & 465 & 465 & 0.29 & 91.6\% & 96.0\%\\
+Amazon   & 465 & 465 & 0.34 & 100\%  & 94.6\%\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{f1_accuracy.pdf}
+\caption{Largest absolute error of each run, divided by $\lambda$ (bar: median). No run exceeds the guarantee.}\label{fig:acc}
+\end{figure}
+
+\textbf{Optimisation vs.\ baseline.} Because all versions share the sampler and the stopping rule, the
+optimisations change \emph{when} and \emph{where} counts are combined, never which samples are drawn.
+The deterministic-mode equality above is therefore our main evidence that P2 and H2/H3 compute the same
+estimator as P1 and H1; the accuracy table shows the adaptive versions also keep the guarantee.
+
+%=====================================================================
+
+
+\section{Experimental Setup}
+\textbf{Hardware and software} (Table~\ref{tab:setup}). The three machines form a heterogeneous cluster: rank~0
+is an Ubuntu VM on an Apple M2 Pro (6 performance + 4 efficiency cores, ARM), the other two are Ubuntu on WSL~2
+on Intel laptops. All run Ubuntu 26.04, GCC 15.2.0 and Open MPI 5.0.10, compiled with
+\texttt{-O3 -fopenmp -std=gnu11} and \texttt{-mcpu=native} (ARM) or \texttt{-march=native} (x86); each node
+builds its own binary. MPI traffic is TCP over Wi-Fi (Open MPI~\cite{openmpi}, OpenMP~\cite{openmp}): a phone hotspot for the three-machine study (Phase~4) and a
+router for the 1--3 machine scaling study (Phase~4b). Processes are started with \texttt{--map-by ppr:1:node}
+and \texttt{--bind-to none}: Open MPI's default binding pins a process to one core when $np\le2$, which made
+our first 1- and 2-machine runs single-threaded, so we discarded and repeated them.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Cluster nodes. Rate = S1 samples/s on one core (ego-Facebook).}\label{tab:setup}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lllrr}\toprule
+Node & CPU & RAM & Cores & Rate\\\midrule
+MacBook Pro (rank 0) & M2 Pro, 6P+4E & 16 GB (VM 12) & 10 & 67.4k\\
+Surface Laptop 3 & i5-1035G7 & 8 GB (WSL 5.8) & 4 & 34.9k\\
+HP EliteBook 840 G3 & i5-6300U, 2C/4T & 8 GB (WSL 5.8) & 4 & 23.2k\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Datasets} (SNAP~\cite{snap}, Table~\ref{tab:data}). ego-Facebook was added at the instructor's suggestion
+and is not in the paper; soc-Epinions1 is directed; com-Amazon is the largest. Undirected graphs store both arc
+directions.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Datasets and the sample bound $\omega$ ($\lambda=0.005$, $\delta=0.1$).}\label{tab:data}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrr}\toprule
+Graph & Type & $n$ & arcs & VD bound & $\omega$\\\midrule
+ego-Facebook & undirected & 4{,}039 & 176{,}468 & 11 & 139{,}915\\
+soc-Epinions1 & directed & 75{,}879 & 508{,}837 & 75{,}877 & 399{,}915\\
+com-Amazon & undirected & 334{,}863 & 1{,}851{,}744 & 57 & 179{,}915\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Method.} Unless stated otherwise $\lambda=0.005$, $\delta=0.1$, absolute mode; we also ran $\lambda=0.01$,
+top-10 and top-100. Thread counts $T\in\{1,2,4,6,8,10\}$ on the Mac; MPI runs use 1--3 processes (one per machine,
+10/4/4 threads). Every configuration was run with 5 seeds (3 for top-$k$ on MPI) and we report medians of the
+computation time (graph input excluded). In total 2{,}303 runs were parsed.
+
+%=====================================================================
+\section{Results and Discussion}
+\subsection{Exact vs.\ approximate}
+Fig.~\ref{fig:exact} compares Brandes with KADABRA on the Mac. On com-Amazon serial KADABRA is 871$\times$
+faster than serial Brandes and P2 is 3{,}635$\times$ faster (7{,}231\,s $\to$ 1.99\,s). Early stopping helps most on
+the directed graph (median $\tau/\omega=0.22$) and on Amazon ($0.40$). On ego-Facebook the bound is reached
+($\tau/\omega=1.0$, because of the high-betweenness hub) and the graph is so small that exact Brandes (1.6\,s) beats
+serial KADABRA (2.7\,s): sampling pays off only once $n$ is large compared to $\omega$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{f2_exact_vs_kadabra.pdf}
+\caption{Exact Brandes vs.\ KADABRA on the Mac (log scale).}\label{fig:exact}
+\end{figure}
+
+
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{f3_openmp_scaling.pdf}
+\caption{OpenMP speedup over S1 on the M2 Pro ($\lambda=0.005$). Grey area: threads placed on efficiency cores.}\label{fig:omp}
+\end{figure*}
+
+\subsection{Baseline: per core and per node}\label{sec:baseline}
+Table~\ref{tab:baseline} scales the paper's reported runs (48-core Xeon E7-8857 v2, 3.0\,GHz; the thread count is
+not stated, so we assume one thread) to our hardware. On soc-Epinions1 our sampler visits 636 edges per sample
+against the paper's 672, which confirms that the BFS works the same way. Per core we draw $2.4\times$ more samples
+per second than the paper (210.9k vs.\ 86.8k), i.e.\ 134 vs.\ 58 million edges/s, consistent with a newer CPU core.
+One M2 Pro node (P2, 10 threads) reaches 1.23 million samples/s. For com-Amazon the paper reports 21.9 edges per
+sample against our 15{,}491: the paper used a different version of the graph, so that row is not comparable
+sample-for-sample. Edges per second per core (136M) match the Epinions figure, which shows that our sampler is
+equally efficient on both graphs.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Per-core and per-node baseline ($\lambda=0.005$). Paper values from~\cite{kadabra}, one core assumed.}\label{tab:baseline}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrr}\toprule
+& \multicolumn{3}{c}{Paper} & \multicolumn{3}{c}{Ours}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Graph & samples & edges/s. & s./s/core & samples & edges/s. & s./s/core\\\midrule
+Facebook & -- & -- & -- & 141{,}314 & 6{,}240 & 51.6k\\
+Epinions & 58{,}223 & 672 & 86.8k & 90{,}291 & 636 & 210.9k\\
+Amazon$^\dagger$ & 40{,}711 & 21.9 & 119.7k & 74{,}317 & 15{,}491 & 8.8k\\\midrule
+\multicolumn{7}{l}{Per node (P2, 10 threads): Facebook 371k, Epinions 1.23M, Amazon 36.4k samples/s}\\\bottomrule
+\end{tabular}}\\[1pt]
+{\scriptsize $^\dagger$different graph version in the paper; not directly comparable.}
+\end{table}
+
+
+
+
+
+
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{f6_communication.pdf}
+\caption{Bytes per stopping check (left, log) and share of run time spent in MPI (right), three machines, Ibarrier.}\label{fig:comm}
+\end{figure*}
+
+\subsection{Shared memory: scaling and the lock}
+Fig.~\ref{fig:omp} shows speedup over S1. Up to 6 threads both P1 and P2 scale almost linearly on Facebook and
+Epinions. Beyond 6 threads the extra threads run on the slower efficiency cores, so speedup flattens: at 10 threads we reach 7.2--7.5$\times$ (Facebook, efficiency
+0.72--0.75), 5.5--5.9$\times$ (Epinions) and 4.1$\times$ (Amazon). Amazon is memory-bound: each sample touches
+about 15k edges at scattered addresses, so threads compete for memory bandwidth rather than for the lock.
+Table~\ref{tab:eff} gives speedup and parallel efficiency $E=S/T$.
+
+\begin{table}[t]\centering\footnotesize
+\caption{OpenMP speedup $S$ over S1 and efficiency $E=S/T$ (P2, Mac, $\lambda=0.005$).}\label{tab:eff}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+& S1 & \multicolumn{2}{c}{$T=4$} & \multicolumn{2}{c}{$T=6$} & \multicolumn{2}{c}{$T=10$}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Graph & time & $S$ & $E$ & $S$ & $E$ & $S$ & $E$\\\midrule
+Facebook & 2.74\,s & 3.87 & 0.97 & 5.84 & 0.97 & 7.19 & 0.72\\
+Epinions & 0.408\,s & 3.85 & 0.96 & 4.50 & 0.75 & 5.49 & 0.55\\
+Amazon & 8.30\,s & 2.60 & 0.65 & 3.38 & 0.56 & 4.17 & 0.42\\\bottomrule
+\end{tabular}}
+\end{table}
+
+
+In absolute mode P1 and P2 are within 7\% of each other (Fig.~\ref{fig:lock}): a sample takes 5--115\,$\mu$s,
+so the critical section is held a small fraction of the time and the lock is not the bottleneck at 10 threads.
+The lock matters where checks are expensive: in top-$k$ mode the check sorts candidates while P1 holds the lock,
+and P2 is 1.53$\times$ (top-10) and 1.57$\times$ (top-100) faster on Epinions, 1.13$\times$ on Amazon top-100.
+The barrier-based first P2 was about 40\% slower than P1 on Epinions at 10 threads, because the slowest (efficiency)
+core set the pace of every epoch; the asynchronous design removes that wait.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{f4_lock_vs_mode.pdf}
+\caption{P1/P2 time ratio at 10 threads; above 1 means the lock-free P2 is faster.}\label{fig:lock}
+\end{figure}
+
+
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{f11_node_scaling.pdf}
+\caption{Time from one to three machines (all cores, router Wi-Fi, Ibarrier). Dashed: P2 on the Mac alone.}\label{fig:nodes}
+\end{figure*}
+
+\subsection{Distributed memory}
+\textbf{Communication volume and protocol.} Table~\ref{tab:mpi} and Fig.~\ref{fig:comm} show the three-machine
+runs. H1 reduces the full count vector at each check: 2.68\,MB on Amazon, and 84\% of its run time is spent in
+MPI. C2 cuts this to 21.8\,KB (123$\times$ smaller; 53$\times$ on Epinions, 5$\times$ on Facebook) and makes H2
+4.6$\times$ faster than H1 on Amazon and 1.5$\times$ on Epinions. The protocol matters even more over Wi-Fi:
+blocking Allreduce stalls every node at every epoch and is 3--90$\times$ slower than the best protocol.
+Iallreduce, which overlaps the reduction with the next epoch, is the fastest in 5 of 6 cases (Fig.~\ref{fig:proto}).
+Ibarrier+Reduce wins only for H1 on Epinions, where it lets the fast node keep sampling instead of waiting; with
+H1's 2.7\,MB message on Amazon its final blocking Reduce dominates instead. Once C2 has made the message small,
+the two non-blocking protocols cost about the same: C2 and C4 together, not either alone, remove the communication
+bottleneck.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Three machines (10+4+4 threads, hotspot), median time in seconds; bytes and MPI share under Ibarrier.}\label{tab:mpi}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrr}\toprule
+& & \multicolumn{3}{c}{Protocol (C4)} & &\\\cmidrule(lr){3-5}
+Graph & Ver. & Allred. & Iallred. & Ibarrier & bytes/check & MPI share\\\midrule
+Facebook & H1 & 38.5 & 0.43 & 0.51 & 32{,}320 & 87\%\\
+         & H3 & 30.6 & \textbf{0.34} & 0.50 & 6{,}736 & 82\%\\
+Epinions & H1 & 80.4 & 1.97 & 1.05 & 607{,}040 & 44\%\\
+         & H3 & 4.95 & \textbf{0.82} & 0.94 & 11{,}424 & 33\%\\
+Amazon   & H1 & 487 & 7.40 & 20.5 & 2{,}678{,}912 & 85\%\\
+         & H3 & 14.9 & \textbf{4.48} & 5.10 & 21{,}784 & 45\%\\\bottomrule
+\end{tabular}}
+\end{table}
+
+
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{f7_protocols.pdf}
+\caption{Collective protocol for the stopping check (C4), three machines, $\lambda=0.005$ (log scale).}\label{fig:proto}
+\end{figure*}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{f8_check_frequency.pdf}\\[2pt]
+\includegraphics[width=\textwidth]{f9_work_split.pdf}
+\caption{Top: time vs.\ samples per epoch (log--log), three machines. Bottom: realised share of samples per machine with equal (H2) and rate-proportional (H3) quotas.}\label{fig:freq}
+\end{figure*}
+
+\textbf{Check frequency and work split} (Fig.~\ref{fig:freq}). Longer epochs help H1 (Amazon: 20.5\,s at 359 samples per epoch, 7.4\,s at
+16{,}000) because they amortise its large message, but they overshoot the stopping point ($\tau/\omega$ rises from
+0.41 to 0.90). H3 is almost insensitive to the epoch size (4.7--5.1\,s), since its message is small. On Facebook every version reaches $\omega$ anyway ($\tau/\omega\ge1$), so the epoch
+size only changes how far the last epoch overshoots and the times vary without a clear trend. C3 gave no
+consistent gain: nodes sample continuously, so the realised split already follows machine speed
+(Mac 80--90\% of samples in both H2 and H3), and the quota only changes how often a node reports.
+
+\textbf{Scaling from one to three machines.} Fig.~\ref{fig:nodes} and Table~\ref{tab:nodes} repeat H1--H3 on
+1, 2 and 3 machines with all cores in use. Adding machines makes every version \emph{slower}. Together the laptops
+add at most about half of the Mac's sampling power (they drew only 10--20\% of the samples), while each check now
+needs Wi-Fi round trips of milliseconds, compared with microseconds between threads on one node. The optimisations
+reduce this penalty sharply: from the Mac alone to all three machines, Amazon slows down $5.4\times$ with H1
+but only $1.6\times$ with H2. On Epinions a run takes 0.1\,s on one node, so a few dozen Wi-Fi round trips
+dominate any configuration.
+
+
+
+\begin{table}[t]\centering\footnotesize
+\caption{Node scaling, median time in seconds (5 seeds).}\label{tab:nodes}
+\begin{tabular}{llrrrr}\toprule
+Graph & Ver. & Mac & Mac+Surf. & Mac+HP & all 3\\\midrule
+Epinions & H1 & 0.107 & 0.318 & 0.939 & 0.856\\
+         & H2 & 0.094 & 0.315 & 0.343 & 0.581\\
+Amazon   & H1 & 2.49 & 10.5 & 10.1 & 13.4\\
+         & H2 & 2.45 & 2.73 & 3.43 & 3.93\\
+         & H3 & 2.30 & 2.81 & 5.10 & 4.36\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Best configuration}
+Table~\ref{tab:best} lists the fastest configuration per graph. For the two larger graphs the best choice is a
+single node: P2 on com-Amazon (1.99\,s, 4.2$\times$ faster than S1 and 10.3$\times$ faster than three-machine
+H1) and P1 on soc-Epinions1 (0.069\,s; P2 0.074\,s). On ego-Facebook, H3 with Iallreduce on three machines is the fastest
+(0.34\,s), but only 1.06$\times$ ahead of P1 on the Mac. P2 is the safer default: it matches P1 in absolute mode
+and wins in top-$k$ mode.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Best configuration per graph ($\lambda=0.005$, medians).}\label{tab:best}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}\toprule
+Graph & Configuration & Time & vs.\ S1 & vs.\ H1 (3 nodes)\\\midrule
+Facebook & H3, Iallreduce, 3 nodes & 0.342\,s & 8.0$\times$ & 1.5$\times$\\
+Epinions & P1, 10 threads & 0.069\,s & 5.9$\times$ & 15.2$\times$\\
+Amazon & P2, 10 threads & 1.99\,s & 4.2$\times$ & 10.3$\times$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Bottlenecks and limitations}
+(i) \emph{Network.} Wi-Fi latency, not bandwidth, limits the distributed versions once C2 has made messages
+small; on a wired cluster with nodes of similar speed we expect the balance to change. (ii) \emph{Heterogeneity.}
+The laptops are 2--3$\times$ slower per core and have fewer cores, so the Mac does 80--90\% of the work in any
+case. (iii) \emph{Memory bandwidth} caps the OpenMP speedup on com-Amazon at about 4$\times$, and the efficiency
+cores cap it on the other graphs. (iv) \emph{Per-epoch merge.} H1--H3 still merge the $T$ thread frames over all
+$n$ vertices on every epoch; using P2's touched lists there is future work. (v) \emph{Deviations from the paper.}
+A conservative directed diameter bound (more samples on Epinions), pilot samples are discarded, and one of 180
+scaling runs was lost to a Wi-Fi drop (that cell is a median of 4). (vi) Our comparison with the paper relies on
+its reported numbers and on the single-thread assumption.
+
+%=====================================================================
+\section{Conclusion}
+We re-implemented KADABRA in C with both stopping modes and directed-graph support, and validated it on
+hand-checked graphs, against exact Brandes and with byte-identical deterministic runs across all versions.
+Lock-free asynchronous epochs (P2) match the authors' lock-based design in absolute mode and are up to
+1.57$\times$ faster in top-$k$ mode. In the distributed setting, a communication-reduced stopping check (C2) and a
+non-blocking collective (C4) make the hybrid version up to 4.6$\times$ faster than an IPDPS-style baseline. On a
+Wi-Fi cluster dominated by one strong node, however, the best configuration remains a single node running P2;
+distribution pays off only when the extra nodes add more sampling power than the network costs.
+
+\small
+\begin{thebibliography}{10}\setlength{\itemsep}{0pt}
+\bibitem{kadabra} M.~Borassi and E.~Natale. KADABRA is an ADaptive Algorithm for Betweenness via Random
+Approximation. In \emph{Proc.\ ESA 2016}, LIPIcs vol.~57, 20:1--20:18, 2016.
+\bibitem{kadabraJEA} M.~Borassi and E.~Natale. KADABRA is an ADaptive Algorithm for Betweenness via Random
+Approximation. \emph{ACM J.\ Exp.\ Algorithmics}, 24, 2019.
+\bibitem{kadabraCode} M.~Borassi and E.~Natale. KADABRA reference implementation.
+\url{https://github.com/natema/kadabra}.
+\bibitem{brandes} U.~Brandes. A faster algorithm for betweenness centrality. \emph{J.\ Mathematical Sociology},
+25(2):163--177, 2001.
+\bibitem{rk} M.~Riondato and E.~M.~Kornaropoulos. Fast approximation of betweenness centrality through sampling.
+\emph{Data Mining and Knowledge Discovery}, 30(2):438--475, 2016.
+\bibitem{grintenEuroPar} A.~van der Grinten, E.~Angriman and H.~Meyerhenke. Parallel Adaptive Sampling with
+Almost No Synchronization. In \emph{Proc.\ Euro-Par 2019}, LNCS 11725, 2019.
+\bibitem{grintenIPDPS} A.~van der Grinten and H.~Meyerhenke. Scaling Betweenness Approximation to Billions of
+Edges by MPI-based Adaptive Sampling. In \emph{Proc.\ IEEE IPDPS 2020}, 2020.
+\bibitem{snap} J.~Leskovec and A.~Krevl. SNAP Datasets: Stanford Large Network Dataset Collection, 2014.
+\url{https://snap.stanford.edu/data}.
+\bibitem{openmpi} The Open MPI Project, version 5.0.10. \url{https://www.open-mpi.org}.
+\bibitem{openmp} OpenMP Architecture Review Board. OpenMP Application Programming Interface, version 5.2, 2021.
+\bibitem{repo} S.~Ahmad, A.~R.~Ahmed and F.~Jahangir. kadabra-hybrid-betweenness (this work).
+\url{https://github.com/shahryarahmad11/kadabra-hybrid-betweenness}.
+\end{thebibliography}
+\end{document}

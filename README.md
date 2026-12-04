@@ -53,11 +53,52 @@ Furqan Jahangir (21i-1372).
 `brandes` takes only `-g`, `-d` and `-o`. Every run prints one `RESULT key=value ...`
 line (ω, τ, timings, samples/s, bytes per check, per-node samples) that the scripts parse.
 
+## Dependencies
+- Linux (tested on Ubuntu 26.04, in a VM and on WSL 2)
+- GCC with OpenMP (tested 15.2.0) and GNU Make
+- Open MPI with `mpicc`/`mpirun` (tested 5.0.10):
+  `sudo apt install build-essential openmpi-bin libopenmpi-dev`
+- Python 3 for `compare.py` / `summarize.py`; pandas and matplotlib for `phase5_analysis.py`
+- For multi-machine runs: passwordless SSH from rank 0 to every node and the same path
+  (`/opt/kadabra/src`) on all nodes
+
 ## Build and test
     make            # builds bin/{brandes,kadabra_seq,kadabra_omp,kadabra_mpi}
     make test       # hand-checked graphs, KADABRA within λ, S1 = P1 = P2, MPI determinism
 
-Each node compiles its own binaries (`-mcpu=native` on ARM, `-march=native` on x86).
+Compile flags: `-O3 -fopenmp -std=gnu11 -Wall -Wextra` plus `-mcpu=native` (ARM) or
+`-march=native` (x86); each node compiles its own binaries. `make test` must end with
+`ALL TESTS PASSED`.
+
+## Input format
+SNAP-style edge list: one edge `u v` per line (whitespace-separated integer ids, any range).
+Lines starting with `#` or `%` are skipped, as are self-loops and duplicate edges; ids are
+relabelled internally and the output uses the original ids. Without `-d` every edge is
+undirected. Small test graphs are in `tests/` (e.g. `tests/path5.txt`) with hand-computed
+scores in `tests/expected.txt`.
+
+## Expected output
+- Score file (`-o`): one line per vertex, `original_id score`, score normalised by n(n−1),
+  e.g. `0 1.4623347487e-01` (ego-Facebook, vertex 0).
+- Standard output: one line
+  `RESULT version=... n=... arcs=... lambda=... omega=... tau=... t_total=... samples_per_s=...`.
+- `scripts/compare.py exact.txt approx.txt --lambda L --topk K` prints
+  `COMPARE n=... max_abs_err=... mean_abs_err=... within_lambda=1 topk=K topk_overlap=x/K`.
+- Example: `./bin/brandes -g tests/path5.txt -o out.txt` on the path 0–1–2–3–4 writes the
+  scores 0, 0.3, 0.4, 0.3, 0.
+
+## Reproduction steps
+1. Download the three graphs from SNAP into `/opt/kadabra/data/`
+   (`facebook_combined.txt`, `soc-Epinions1.txt`, `com-amazon.ungraph.txt`).
+2. `make && make test`.
+3. Ground truth: `scripts/ground_truth.sh` (writes `results/exact/`; com-Amazon takes about
+   25 minutes on 10 threads).
+4. Single machine: `scripts/phase1_full.sh`, then `scripts/phase3_omp.sh`.
+5. Cluster: connect the nodes (`cluster/connect.sh` writes the SSH config and hostfile), then
+   run `scripts/phase4_mpi.sh` and `scripts/phase4_scaling.sh` on rank 0.
+6. Analysis: `python3 scripts/phase5_analysis.py` (figures, tables and `findings.md` in
+   `results/phase5/`).
+7. Report: `cd report && latexmk -pdf kadabra_report.tex`.
 
 ### Examples
     ./bin/brandes -g data/soc-Epinions1.txt -d -o exact.txt
@@ -135,7 +176,7 @@ Figures, tables and the full list of findings: `results/phase5/`.
 - `scripts/`: experiment drivers, `compare.py`, `summarize.py`, `phase5_analysis.py`
 - `cluster/`: `connect.sh`, `run.sh`
 - `results/`: raw `RESULT` logs, summaries and the Phase 5 analysis
-- `report/`: LaTeX report
+- `report/`: LaTeX report (`kadabra_report.tex`, `kadabra_report.pdf`, figures)
 
 ## Attribution
 - M. Borassi and E. Natale, "KADABRA is an ADaptive Algorithm for Betweenness via

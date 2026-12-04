@@ -4,9 +4,8 @@ Parallel and distributed approximation of betweenness centrality based on
 **KADABRA** (Borassi and Natale, ESA 2016), implemented from scratch in C and
 evaluated on a heterogeneous cluster of three laptops.
 
-CS3006 Parallel and Distributed Computing, FAST-NUCES Islamabad, Fall 2026.
-PDC-Group44, Section B: Shahryar Ahmad (22i-0939), Abdur Rehman Ahmed (22i-0988),
-Furqan Jahangir (21i-1372).
+PDC-Group44, Section B — Parallel and Distributed Computing, FAST-NUCES.
+Shahryar Ahmad (22i-0939), Abdur Rehman Ahmed (22i-0988), Furqan Jahangir (21i-1372).
 
 ## What is implemented
 - **Exact Brandes** betweenness (ground truth), OpenMP over sources.
